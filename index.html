@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfólio de BI · Gestão de Frota</title>
+<meta name="description" content="Painéis de gestão de frota (diesel, pneus, multas, checklist e documentos) recriados a partir dos relatórios de Power BI que desenvolvi. Dados 100% fictícios.">
+<meta property="og:title" content="Portfólio de BI · Gestão de Frota — Hebert Souza Santos">
+<meta property="og:description" content="Diesel, pneus, multas, checklist e documentos: indicadores com meta, alertas e filtros. Dados fictícios.">
+<meta property="og:image" content="https://heb-ert.github.io/frota-bi-vitrine/og-image.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Tokens: tema claro = "Aquamarine Melon" (TEMA CLARO 2.0) · tema escuro = "Tema Escuro Clean" (TEMA ESCURO) */
+:root{
+  --bg:#F7F9FB; --panel:#FFFFFF; --panel2:#EDF2F7; --border:#D0D7DE; --ink:#222222; --ink2:#333333; --mute:#66707A;
+  --accent:#3FC1C9; --c1:#3FC1C9; --c2:#FFB677; --c3:#7BD389; --c4:#F6D743; --c5:#5B8DEF; --c6:#B76CFD; --c7:#FE9666;
+  --good:#7BD389; --neutral:#F6D743; --bad:#FF7C70; --good-t:#1F8A4C; --neutral-t:#9A7300; --bad-t:#D23F33;
+  --nav:#12202B; --nav-ink:#C9D4DC; --nav-on:#3FC1C9; --grid:#E6EAEE; --map-land:#EEEDEA; --map-sea:#BFD6F2; --shadow:0 1px 3px rgba(16,24,40,.10),0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1E1E1E; --panel:#262626; --panel2:#2F2F2F; --border:#3A3A3A; --ink:#FFFFFF; --ink2:#E6E6E6; --mute:#A3A3A3;
+  --accent:#00BFFF; --c1:#00BFFF; --c2:#FE9666; --c3:#4AC5BB; --c4:#F4D25A; --c5:#6495ED; --c6:#B687AC; --c7:#FB8281;
+  --good:#4AC5BB; --neutral:#F4D25A; --bad:#FB8281; --good-t:#4AC5BB; --neutral-t:#F4D25A; --bad-t:#FB8281;
+  --nav:#141414; --nav-ink:#BDBDBD; --nav-on:#00BFFF; --grid:#333333; --map-land:#333333; --map-sea:#1B3247; --shadow:none; } }
+:root[data-theme="dark"]{
+  --bg:#1E1E1E; --panel:#262626; --panel2:#2F2F2F; --border:#3A3A3A; --ink:#FFFFFF; --ink2:#E6E6E6; --mute:#A3A3A3;
+  --accent:#00BFFF; --c1:#00BFFF; --c2:#FE9666; --c3:#4AC5BB; --c4:#F4D25A; --c5:#6495ED; --c6:#B687AC; --c7:#FB8281;
+  --good:#4AC5BB; --neutral:#F4D25A; --bad:#FB8281; --good-t:#4AC5BB; --neutral-t:#F4D25A; --bad-t:#FB8281;
+  --nav:#141414; --nav-ink:#BDBDBD; --nav-on:#00BFFF; --grid:#333333; --map-land:#333333; --map-sea:#1B3247; --shadow:none; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink2);font-family:Calibri,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button,select,input{font-family:inherit}
+.theme.mob{display:none;margin:0;width:150px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+/* navegação */
+aside.nav{background:var(--nav);color:var(--nav-ink);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding:0 8px 16px;border-bottom:1px solid #ffffff1a;margin-bottom:12px}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.01em}
+.brand span{font-size:12px;color:#93A3AF}
+.navgrp{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#7F8F9B;margin:14px 8px 4px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:8px;border-radius:8px;font-size:14px;cursor:pointer;text-align:left}
+.navbtn svg{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.navbtn:hover{background:#ffffff10;color:#fff}
+.navbtn[aria-current="page"]{background:#ffffff14;color:#fff;box-shadow:inset 3px 0 0 var(--nav-on)}
+.navfoot{margin-top:18px;padding:12px 8px 0;border-top:1px solid #ffffff1a;font-size:12px;line-height:1.5;color:#93A3AF}
+.navfoot a{color:#DDF6F8}
+.theme{margin-top:10px;display:flex;gap:4px;background:#ffffff10;border-radius:8px;padding:3px}
+.theme button{flex:1;border:0;background:none;color:#C9D4DC;padding:6px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.theme button[aria-pressed="true"]{background:#fff;color:#111}
+main{padding:18px 20px 30px;min-width:0}
+.ph{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.ph h1{margin:0;font-size:24px;color:var(--ink);letter-spacing:-.01em}
+.ph p{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+.stamp{font-size:12px;color:var(--mute);white-space:nowrap}
+.note{display:inline-block;font-size:11.5px;color:var(--mute);border:1px solid var(--border);border-radius:999px;padding:2px 9px;margin-left:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:14px;box-shadow:var(--shadow)}
+.f{display:flex;flex-direction:column;min-width:120px;flex:1 1 120px}
+.f label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
+.f select,.f input{margin-top:3px;font-size:13px;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink2);width:100%}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:16px 0 7px;display:flex;gap:8px;align-items:center}
+.sec b{color:var(--ink);letter-spacing:.06em}
+.sec::after{content:"";flex:1;height:1px;background:var(--border)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 2px;font-size:14px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.02em}
+.card .sub{font-size:12px;color:var(--mute);margin-bottom:8px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:11px 13px 10px;box-shadow:var(--shadow);position:relative;min-width:0;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--st,var(--border))}
+.kpi .t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.kpi .v{font-size:27px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .m{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--ct)}
+.chip.good{--cc:var(--good);--ct:var(--good-t)}.chip.neutral{--cc:var(--neutral);--ct:var(--neutral-t)}.chip.bad{--cc:var(--bad);--ct:var(--bad-t)}.chip.info{--cc:var(--c5);--ct:var(--ink2)}
+.kpi.hs2 .t{padding-right:78px}
+.kpi svg.spark{position:absolute;right:10px;top:12px;width:70px;height:26px}
+/* tabelas */
+.tw{overflow:auto;max-height:330px;border-radius:6px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{position:sticky;top:0;background:var(--panel2);color:var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:6px 8px;white-space:nowrap;z-index:1}
+table.t td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap;color:var(--ink2)}
+table.t .n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.grp td{font-weight:700;background:var(--panel)}
+table.t tfoot td{font-weight:700;border-top:2px solid var(--border);position:sticky;bottom:0;background:var(--panel)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+/* barras horizontais x meta */
+.hb{display:grid;grid-template-columns:minmax(80px,max-content) 1fr auto;gap:6px 10px;align-items:center;font-size:12.5px}
+.hb .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;color:var(--ink2)}
+.hb .tr{position:relative;height:16px;background:var(--panel2);border-radius:4px}
+.hb .b{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hb .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.hb .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.legend span.ln::before{height:2px;vertical-align:3px;border-radius:0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+.hs{overflow-x:auto}
+/* pneus */
+.sulco{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:2px}
+.sulco .col{flex:1 0 50px;display:flex;flex-direction:column}
+.sulco .cell{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;min-height:38px;color:#1b1b1b;border-radius:3px}
+.sulco .lbl{font-size:11px;text-align:center;margin-top:5px;line-height:1.25;color:var(--mute)}
+.sulco .lbl b{color:var(--ink)}
+.est{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.est div{padding:9px 6px;text-align:center;font-size:11.5px;text-transform:uppercase;border:1px solid var(--border);border-radius:6px;color:var(--mute);line-height:1.25}
+.est div.on{background:var(--cc);border-color:var(--cc);color:#111;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.mini div{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.mini small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700}
+.mini b{font-size:15px;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cards div{background:var(--panel2);border-radius:8px;padding:9px 11px;min-width:0}
+.cards small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700}
+.cards b{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.cards b.good{color:var(--good-t)}.cards b.neutral{color:var(--neutral-t)}.cards b.bad{color:var(--bad-t)}
+.page{display:none}.page.on{display:block}
+.prose{max-width:860px;line-height:1.6;color:var(--ink2);font-size:14.5px}
+.prose h3{text-transform:none;font-size:16px;margin:4px 0 6px}
+.prose ul{margin:6px 0 0;padding-left:20px}
+.prose li{margin:3px 0}
+.prose code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:13px}
+.cap{font-size:11.5px;color:var(--mute);margin-top:6px}
+@media (max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c7,.c8,.c9{grid-column:1/-1}.c6{grid-column:span 6}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside.nav{position:sticky;top:0;z-index:5;height:auto;padding:10px 10px 8px;display:flex;flex-direction:column}
+  .brand{display:flex;justify-content:space-between;align-items:center;border:0;padding:0 4px 8px;margin:0}
+  .navlist{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .navgrp,.navfoot{display:none}
+  .navbtn{flex:0 0 auto;width:auto;padding:7px 10px;font-size:13px;white-space:nowrap}
+  .navbtn svg{display:none}
+  .navbtn[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--nav-on)}
+  .theme.mob{display:flex}
+  main{padding:14px 16px 26px}
+  .g > *{grid-column:1/-1 !important}
+}
+@media (max-width:480px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:24px}.f{min-width:46%}.hb .l{max-width:120px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav" aria-label="Páginas">
+    <div class="brand"><div><b>Gestão de Frota</b><span>Portfólio de BI · Hebert Souza Santos</span></div>
+      <div class="theme mob" role="group" aria-label="Tema"><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div></div>
+    <div class="navlist" id="navlist"></div>
+    <div class="navfoot">
+      Tema dos relatórios
+      <div class="theme" role="group" aria-label="Tema"><button data-th="light">Claro</button><button data-th="dark">Escuro</button></div>
+      <p style="margin:12px 0 0">Dados 100% fictícios.<br><a href="https://www.linkedin.com/in/hebertsouzasantos">LinkedIn</a> · <a href="https://github.com/Heb-ert">GitHub</a></p>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+/* ===================== utilidades ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf=(n,d=2)=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=(n,d=2)=>(n<0?"− ":"")+"R$ "+nf(Math.abs(n),d);
+const kbrl=n=>(n<0?"− ":"")+"R$ "+(Math.abs(n)>=1e6?nf(Math.abs(n)/1e6,2)+" mi":nf(Math.abs(n)/1000,1)+" mil");
+const pct=(n,d=1)=>nf(n*100,d)+"%";
+const dstr=t=>new Date(t).toLocaleDateString("pt-BR",{timeZone:"UTC"});
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const MS3=MESES.map(m=>m.slice(0,3));
+const REF=Date.UTC(2025,11,31), DAY=864e5, Y=2025;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(240509);
+const pick=a=>a[Math.floor(R()*a.length)], btw=(a,b)=>a+R()*(b-a);
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0);
+const uniq=a=>[...new Set(a)];
+const groupBy=(a,f)=>{const m=new Map();for(const x of a){const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m};
+const LET="ABCDEFGHJKLMNPQRSTUVWXYZ",USED=new Set();
+function plate(){let p;do{p=pick(LET)+pick(LET)+pick(LET)+Math.floor(R()*10)+pick(LET)+Math.floor(R()*10)+Math.floor(R()*10)}while(USED.has(p));USED.add(p);return p}
+const wrap=(str,max)=>{const out=[];let cur="";for(const x of String(str).split(/\s+/)){if((cur+" "+x).trim().length>max&&cur){out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out};
+const daysIn=m=>new Date(Date.UTC(Y,m+1,0)).getUTCDate();
+const isSun=(m,d)=>new Date(Date.UTC(Y,m,d)).getUTCDay()===0;
+const st=(v,meta,tol,higherBetter=true)=>{const d=higherBetter?v-meta:meta-v;return d>=0?"good":d>=-tol?"neutral":"bad"};
+const STV={good:"var(--good)",neutral:"var(--neutral)",bad:"var(--bad)",info:"var(--c5)"};
+const STL={good:"Dentro da meta",neutral:"Atenção",bad:"Fora da meta"};
+
+/* ===================== componentes ===================== */
+function sel(id,label,list,val,all=true){return `<div class="f"><label for="${id}">${esc(label)}</label><select id="${id}">${all?`<option value="">Todos</option>`:""}${list.map(v=>`<option${String(v)===String(val)?" selected":""}>${esc(v)}</option>`).join("")}</select></div>`}
+function bind(state,map,fn){Object.entries(map).forEach(([id,k])=>{const el=$("#"+id);if(el)el.onchange=e=>{state[k]=e.target.value;fn()}})}
+const head=(t,s)=>`<div class="ph"><div><h1>${t}</h1><p>${s}</p></div><div class="stamp">Atualizado em 31/12/2025 · dados fictícios</div></div>`;
+const sec=(b,t)=>`<div class="sec"><b>${b}</b>${t?`<span>${t}</span>`:""}</div>`;
+const legend=(items)=>`<div class="legend">${items.map(([t,c,ln])=>`<span class="${ln?"ln":""}" style="--c:${c}">${esc(t)}</span>`).join("")}</div>`;
+function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<2)return"";const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;const pts=vals.map((x,i)=>x==null?null:`${(i/(vals.length-1)*70).toFixed(1)},${(24-(x-lo)/r*22).toFixed(1)}`).filter(Boolean);return `<svg class="spark" viewBox="0 0 70 26" aria-hidden="true"><polyline points="${pts.join(" ")}" style="fill:none;stroke:${color};stroke-width:2"/></svg>`}
+function kpi({t,v,meta,status="info",chip,trend}){return `<div class="kpi${trend?" hs2":""}" style="--st:${STV[status]}">${trend?spark(trend,STV[status]):""}<div class="t">${t}</div><div class="v">${v}</div><div class="m">${chip?`<span class="chip ${status}">${chip}</span>`:""}${meta?`<span>${meta}</span>`:""}</div></div>`}
+function hbars(rows,{fmt=v=>nf(v),max=null}={}){if(!rows.length)return `<p class="cap">Sem dados para o filtro.</p>`;const mx=max||Math.max(...rows.map(r=>Math.max(r.v,r.meta||0)))*1.08||1;
+  return `<div class="hb">${rows.map(r=>`<div class="l" title="${esc(r.l)}">${esc(r.l)}</div><div class="tr"><div class="b" style="width:${Math.max(1,r.v/mx*100)}%;background:${r.c||STV[r.s||"info"]}"></div>${r.meta!=null?`<div class="mk" style="left:${r.meta/mx*100}%" title="Meta ${fmt(r.meta)}"></div>`:""}</div><div class="v">${r.txt||fmt(r.v)}</div>`).join("")}</div>`}
+const W=(svg,min)=>`<div class="hs"><div style="min-width:${min}px">${svg}</div></div>`;
+const empty=(w,h)=>`<svg viewBox="0 0 ${w} ${h}"><text x="${w/2}" y="${h/2}" text-anchor="middle" style="fill:var(--mute);font-size:14px">Sem dados para o filtro selecionado</text></svg>`;
+function lineChart({labels,series,w=760,h=230,fmt=v=>nf(v),lo=null,hi=null,pctAxis=false,showVals=true}){
+  const all=series.flatMap(s=>s.values).filter(v=>v!=null);if(!all.length)return empty(w,h);
+  let a=lo??Math.min(...all),b=hi??Math.max(...all);const pad=(b-a||1)*.18;if(lo==null)a-=pad;if(hi==null)b+=pad;
+  const L=46,Rr=w-16,T=14,B=h-26,n=labels.length,X=i=>n===1?(L+Rr)/2:L+(Rr-L)*i/(n-1),Yv=v=>B-(B-T)*(v-a)/(b-a);
+  let s=`<svg viewBox="0 0 ${w} ${h}">`;
+  for(let k=0;k<=4;k++){const v=a+(b-a)*k/4;s+=`<line x1="${L}" x2="${Rr}" y1="${Yv(v)}" y2="${Yv(v)}" style="stroke:var(--grid)"/><text x="${L-6}" y="${Yv(v)+4}" text-anchor="end" style="fill:var(--mute);font-size:11px">${pctAxis?nf(v*100,(b-a)<.2?1:0)+"%":nf(v,(b-a)<1?2:v<10?1:0)}</text>`}
+  series.forEach(se=>{let seg=[];const out=()=>{if(seg.length>1)s+=`<polyline points="${seg.join(" ")}" style="fill:none;stroke:${se.color};stroke-width:${se.dash?2:2.6};${se.dash?"stroke-dasharray:6 4":""}"/>`;seg=[]};se.values.forEach((v,i)=>v==null?out():seg.push(`${X(i).toFixed(1)},${Yv(v).toFixed(1)}`));out();
+    if(!se.dash)se.values.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i)}" cy="${Yv(v)}" r="3.2" style="fill:${se.color}"><title>${esc(labels[i])}: ${fmt(v)}</title></circle>`});
+    if(showVals&&!se.dash&&n<=13)se.values.forEach((v,i)=>{if(v!=null)s+=`<text x="${X(i)}" y="${Yv(v)-8}" text-anchor="middle" style="fill:var(--ink);font-size:11px;font-weight:700">${fmt(v)}</text>`})});
+  const step=Math.ceil(n/16);labels.forEach((l,i)=>{if(i%step===0)s+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${esc(l)}</text>`});
+  return s+"</svg>";
+}
+function groupedBars({labels,series,w=760,h=230,fmt=v=>nf(v,0),line=null}){
+  const all=series.flatMap(s=>s.values).concat(line?line.values:[]).filter(v=>v!=null);if(!all.length)return empty(w,h);
+  const mx=Math.max(...all)*1.12,L=50,Rr=w-10,T=12,B=h-26,n=labels.length,gw=(Rr-L)/n,bw=gw*.78/series.length,Yv=v=>B-(B-T)*v/mx;
+  let s=`<svg viewBox="0 0 ${w} ${h}">`;
+  for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${L}" x2="${Rr}" y1="${Yv(v)}" y2="${Yv(v)}" style="stroke:var(--grid)"/><text x="${L-6}" y="${Yv(v)+4}" text-anchor="end" style="fill:var(--mute);font-size:11px">${fmt(v)}</text>`}
+  labels.forEach((lb,i)=>{series.forEach((se,j)=>{const v=se.values[i];if(v==null)return;const x=L+gw*i+gw*.11+bw*j;const c=typeof se.color==="function"?se.color(i):se.color;s+=`<rect x="${x}" y="${Yv(v)}" width="${bw-2}" height="${B-Yv(v)}" rx="2" style="fill:${c}"><title>${esc(lb)} · ${esc(se.name)}: ${fmt(v)}</title></rect>`});
+    s+=`<text x="${L+gw*i+gw/2}" y="${h-6}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${esc(lb)}</text>`});
+  if(line){const pts=line.values.map((v,i)=>v==null?null:`${L+gw*i+gw/2},${Yv(v)}`).filter(Boolean);s+=`<polyline points="${pts.join(" ")}" style="fill:none;stroke:${line.color};stroke-width:2.2;stroke-dasharray:6 4"/>`}
+  return s+"</svg>";
+}
+function stacked100({labels,series,w=900,h=230,lblFs=10}){
+  const n=labels.length;if(!n)return empty(w,h);const L=6,Rr=w-6,T=6,B=h-22,bw=(Rr-L)/n;let s=`<svg viewBox="0 0 ${w} ${h}">`;
+  labels.forEach((lb,i)=>{const tot=sum(series,se=>se.values[i]);let acc=0;const x=L+i*bw+bw*.1,ww=bw*.8;
+    series.forEach(se=>{const v=tot?se.values[i]/tot:0,y1=B-(B-T)*(acc+v),y0=B-(B-T)*acc;if(v>0){s+=`<rect x="${x}" y="${y1}" width="${ww}" height="${y0-y1}" style="fill:${se.color}"><title>${esc(lb)} · ${esc(se.name)}: ${nf(v*100,1)}%</title></rect>`;if(v>.08&&ww>18)s+=`<text x="${x+ww/2}" y="${(y0+y1)/2+3.5}" text-anchor="middle" style="fill:#111;font-size:${lblFs}px;font-weight:700">${nf(v*100,0)}%</text>`}acc+=v});
+    s+=`<text x="${x+ww/2}" y="${h-6}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${esc(lb)}</text>`});
+  return s+"</svg>";
+}
+function waterfall({items,w=860,h=250,fmt=v=>brl(v),lblMax=12}){
+  if(!items.length)return empty(w,h);const T=sum(items,x=>x.value),n=items.length+1,L=6,Rr=w-6,top=22,bot=h-58,bw=(Rr-L)/n,Yv=v=>bot-(bot-top)*v/T;let s=`<svg viewBox="0 0 ${w} ${h}">`,acc=0;
+  items.forEach((it,i)=>{const x=L+i*bw+bw*.12,ww=bw*.76,y0=Yv(acc),y1=Yv(acc+it.value);
+    s+=`<rect x="${x}" y="${y1}" width="${ww}" height="${Math.max(1,y0-y1)}" rx="2" style="fill:var(--c3)"/><line x1="${x+ww}" y1="${y1}" x2="${x+bw}" y2="${y1}" style="stroke:var(--mute);stroke-dasharray:2 2"/><text x="${x+ww/2}" y="${y1-5}" text-anchor="middle" style="fill:var(--ink);font-size:10px;font-weight:700">${esc(fmt(it.value))}</text>`;
+    wrap(it.label,lblMax).slice(0,3).forEach((ln,j)=>s+=`<text x="${x+ww/2}" y="${bot+14+j*11}" text-anchor="middle" style="fill:var(--mute);font-size:9.5px">${esc(ln)}</text>`);acc+=it.value});
+  const x=L+items.length*bw+bw*.12,ww=bw*.76;s+=`<rect x="${x}" y="${Yv(T)}" width="${ww}" height="${bot-Yv(T)}" rx="2" style="fill:var(--c1)"/><text x="${x+ww/2}" y="${Yv(T)-5}" text-anchor="middle" style="fill:var(--ink);font-size:10px;font-weight:700">${esc(fmt(T))}</text><text x="${x+ww/2}" y="${bot+14}" text-anchor="middle" style="fill:var(--mute);font-size:9.5px">Total</text>`;
+  return s+"</svg>";
+}
+function donut({slices,w=300,h=210,center="",sub=""}){
+  const tot=sum(slices,x=>x.value);if(!tot)return empty(w,h);const cx=w/2,cy=h/2,r=Math.min(w,h)*.42,ri=r*.62;let a=-Math.PI/2,s=`<svg viewBox="0 0 ${w} ${h}">`;
+  const P=(t,rr)=>[cx+rr*Math.cos(t),cy+rr*Math.sin(t)];
+  slices.forEach(sl=>{if(!sl.value)return;let da=2*Math.PI*sl.value/tot;if(da>=2*Math.PI-1e-6)da=2*Math.PI-1e-4;const a2=a+da,[x1,y1]=P(a,r),[x2,y2]=P(a2,r),[x3,y3]=P(a2,ri),[x4,y4]=P(a,ri),lg=da>Math.PI?1:0;
+    s+=`<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${ri} ${ri} 0 ${lg} 0 ${x4} ${y4}Z" style="fill:${sl.color};stroke:var(--panel);stroke-width:2"><title>${esc(sl.label)}: ${sl.value} (${nf(sl.value/tot*100,1)}%)</title></path>`;
+    if(da>.35){const[lx,ly]=P(a+da/2,(r+ri)/2);s+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" style="fill:#111;font-size:12px;font-weight:700">${nf(sl.value/tot*100,0)}%</text>`}a=a2});
+  s+=`<text x="${cx}" y="${cy+2}" text-anchor="middle" style="fill:var(--ink);font-size:26px;font-weight:700">${esc(center)}</text><text x="${cx}" y="${cy+20}" text-anchor="middle" style="fill:var(--mute);font-size:11.5px">${esc(sub)}</text>`;
+  return s+"</svg>";
+}
+function gauge({value,max,color,center,minL,maxL,marker=null,w=320,h=190}){
+  const cx=w/2,cy=h-34,r=Math.min(w/2-34,h-60),sw=r*.32,f=Math.max(0,Math.min(1,value/max)),P=(t,rr=r)=>[cx-rr*Math.cos(Math.PI*t),cy-rr*Math.sin(Math.PI*t)],[x1,y1]=P(f);
+  let s=`<svg viewBox="0 0 ${w} ${h}"><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}" style="fill:none;stroke:var(--panel2);stroke-width:${sw}"/>`;
+  if(f>0)s+=`<path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" style="fill:none;stroke:${color};stroke-width:${sw}"/>`;
+  if(marker!=null){const t=marker/max,a=P(t,r-sw/2-3),b=P(t,r+sw/2+3);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--ink);stroke-width:2.5"/><text x="${b[0]}" y="${b[1]-6}" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">meta</text>`}
+  const fs=Math.min(r*.36,1.7*r/(String(center).length*.55));
+  s+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" style="fill:var(--ink);font-size:${fs.toFixed(0)}px;font-weight:700">${esc(center)}</text><text x="${cx-r}" y="${cy+22}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${esc(minL)}</text><text x="${cx+r}" y="${cy+22}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${esc(maxL)}</text></svg>`;
+  return s;
+}
+function areaRank({labels,values,w=860,h=230,lblMax=16}){
+  if(!values.length)return empty(w,h);const mx=Math.max(...values)*1.18,L=40,Rr=w-40,T=14,B=h-66,n=values.length,X=i=>n===1?(L+Rr)/2:L+(Rr-L)*i/(n-1),Yv=v=>B-(B-T)*v/mx,pts=values.map((v,i)=>`${X(i)},${Yv(v)}`);
+  let s=`<svg viewBox="0 0 ${w} ${h}"><polygon points="${X(0)},${B} ${pts.join(" ")} ${X(n-1)},${B}" style="fill:var(--c5);opacity:.35"/><polyline points="${pts.join(" ")}" style="fill:none;stroke:var(--c5);stroke-width:2.4"/>`;
+  values.forEach((v,i)=>{s+=`<circle cx="${X(i)}" cy="${Yv(v)}" r="3.5" style="fill:var(--c5)"/><text x="${X(i)}" y="${Yv(v)-9}" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">${v}</text>`;wrap(labels[i],lblMax).slice(0,4).forEach((ln,j)=>s+=`<text x="${X(i)}" y="${B+14+j*11}" text-anchor="middle" style="fill:var(--mute);font-size:9.5px">${esc(ln)}</text>`)});
+  return s+"</svg>";
+}
+/* mapa esquemático BA/SE */
+const CID={"Salvador":[-12.97,-38.50],"Feira de Santana":[-12.27,-38.97],"Alagoinhas":[-12.14,-38.42],"Serrinha":[-11.66,-39.01],"Juazeiro":[-9.41,-40.50],"Paulo Afonso":[-9.40,-38.21],"Aracaju":[-10.91,-37.07],"Camaçari":[-12.70,-38.32],"Esplanada":[-11.79,-37.94],"Entre Rios":[-11.94,-38.08],"Ribeira do Pombal":[-10.83,-38.54],"Conceição do Coité":[-11.56,-39.28],"Catu":[-12.35,-38.38]};
+const LEFT=new Set(["Feira de Santana","Conceição do Coité","Salvador"]);
+function mapa(counts,{w=320,h=380,color="var(--bad)",label="",crop=null,rmax=15,fs=10}={}){
+  const lon0=-41.2,lon1=-36.4,lat0=-8.9,lat1=-13.6,X=lo=>(lo-lon0)/(lon1-lon0)*w,Yy=la=>(la-lat0)/(lat1-lat0)*h,pts=a=>a.map(([la,lo])=>`${X(lo).toFixed(1)},${Yy(la).toFixed(1)}`).join(" ");
+  const coast=[[-8.9,-35.0],[-9.7,-35.8],[-10.5,-36.4],[-10.95,-37.05],[-11.5,-37.35],[-12.0,-37.7],[-12.5,-38.0],[-12.95,-38.45],[-13.05,-38.6],[-12.85,-38.75],[-13.1,-38.9],[-13.6,-39.0]];
+  let s=`<svg viewBox="${(crop||[0,0,w,h]).join(" ")}" style="border-radius:8px;overflow:hidden" role="img" aria-label="Mapa esquemático"><rect x="-60" y="-60" width="${w+120}" height="${h+120}" style="fill:var(--map-sea)"/><polygon points="${pts([[lat0+1,lon0-1],[lat0+1,-35.0],...coast,[lat1-1,-39.0],[lat1-1,lon0-1]])}" style="fill:var(--map-land);stroke:var(--border)"/>`;
+  s+=`<polyline points="${pts([[-9.6,-38.3],[-10.0,-38.0],[-10.6,-38.1],[-11.3,-37.9],[-11.55,-37.4]])}" style="fill:none;stroke:var(--mute);stroke-dasharray:3 3;opacity:.6"/><polyline points="${pts([[-9.3,-41.2],[-9.45,-40.3],[-9.25,-39.3],[-9.35,-38.3],[-9.6,-38.3]])}" style="fill:none;stroke:var(--mute);stroke-dasharray:3 3;opacity:.6"/>`;
+  [["PERNAMBUCO",-9.05,-39.3],["SERGIPE",-10.5,-37.6],["BAHIA",-11.2,-40.4]].forEach(([t,a,b])=>s+=`<text x="${X(b)}" y="${Yy(a)}" text-anchor="middle" style="fill:var(--mute);font-size:11px;letter-spacing:1px;opacity:.8">${t}</text>`);
+  const mx=Math.max(1,...Object.values(counts));
+  Object.entries(CID).forEach(([c,[la,lo]])=>{const n=counts[c]||0,x=X(lo),y=Yy(la);if(!n)return;const r=rmax*.4+rmax*.6*Math.sqrt(n/mx),lf=LEFT.has(c);
+    s+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" style="fill:${color};fill-opacity:.65;stroke:${color}"><title>${esc(c)}: ${n} ${label}</title></circle><text x="${lf?x-r-3:x+r+3}" y="${y+fs*.35}" text-anchor="${lf?"end":"start"}" style="fill:var(--ink);font-size:${fs}px;font-weight:700;paint-order:stroke;stroke:var(--map-land);stroke-width:3px">${esc(c)} · ${n}</text>`});
+  return s+"</svg>";
+}
+
+/* ===================== dados fictícios ===================== */
+const NOMES=["ANDERSON LIMA SOUZA","BRUNO ALVES COSTA","CARLOS EDUARDO NUNES","DANIEL PEREIRA ROCHA","EDSON MARTINS SILVA","FABIO SANTOS OLIVEIRA","GILSON RIBEIRO DIAS","HUGO MENDES CARDOSO","IVAN BARBOSA LOPES","JOSE ROBERTO ARAUJO","LEANDRO FARIAS GOMES","MARCOS TEIXEIRA REIS","NILTON CAVALCANTE MELO","OTAVIO MOURA PINTO","PAULO SERGIO CASTRO","RAFAEL MONTEIRO VIANA","SAMUEL QUEIROZ BRITO","TIAGO NASCIMENTO LEAL"];
+const MOT=NOMES.map((n,i)=>({nome:n,mat:String(104+i*21+Math.floor(btw(0,15))),cc:i<14?"501-ENTREGA":"101-PUXADA",skill:.01+gauss()*.045}));
+const REG=["REGIÃO 1","REGIÃO 2","REGIÃO 3","REGIÃO 4"];
+const META={"TOCO":[3.3,3.7,4.1,4.6],"TRUCK":[3.0,3.4,3.6,3.9],"TRUCK 3/4":[4.4,4.5,4.6,5.0],"VAN":[7.0,7.0,7.0,7.0],"FIORINO":[10.8,10.8,10.8,10.8],"CAVALO 6X2":[2.2]};
+const TIPOS=[{tipo:"TOCO",modelo:"VW/13.180",n:6,km:[90,230],cx:[120,260]},{tipo:"TRUCK",modelo:"VW/24.280",n:4,km:[100,240],cx:[200,380]},{tipo:"TRUCK 3/4",modelo:"VW/11.180 DELIVERY",n:3,km:[70,200],cx:[80,160]},{tipo:"VAN",modelo:"RENAULT/MASTER",n:2,km:[60,180],cx:[30,80]},{tipo:"FIORINO",modelo:"FIAT/FIORINO",n:2,km:[40,140],cx:[15,45]},{tipo:"CAVALO 6X2",modelo:"VOLVO/FH 460",n:2,km:[420,760],cx:[1500,2200],pux:1},{tipo:"CAVALO 6X2",modelo:"SCANIA/R450",n:1,km:[420,760],cx:[1500,2200],pux:1}];
+const VEIC=[];let rr=0;
+TIPOS.forEach(t=>{for(let i=0;i<t.n;i++){const pux=!!t.pux,reg=pux?"PUXADA":(t.tipo==="VAN"||t.tipo==="FIORINO")?"REGIÃO 1":REG[rr++%4];
+  const meta=pux?2.2:META[t.tipo][REG.indexOf(reg)];const ver=(t.tipo==="VAN"||t.tipo==="FIORINO")?"N/A":R()<.7?"EURO 6":"EURO 5";
+  VEIC.push({placa:plate(),...t,pux,reg,meta,ver,cc:pux?"101-PUXADA":"501-ENTREGA",comb:t.tipo==="FIORINO"?"GASOLINA":"DIESEL S10",unid:VEIC.length%2?"UNIDADE B":"UNIDADE A",vies:gauss()*.03,mots:pux?MOT.slice(14):[pick(MOT.slice(0,14)),pick(MOT.slice(0,14)),pick(MOT.slice(0,14))]})}});
+const AB=[];
+for(let m=0;m<12;m++)for(let d=1;d<=daysIn(m);d++){if(isSun(m,d))continue;VEIC.forEach(v=>{if(R()>.68)return;const mo=pick(v.mots),km=Math.round(btw(...v.km));
+  const real=v.meta*(1+mo.skill+v.vies+gauss()*.05+(m>=7?.012:0));const lt=km/real,preco=v.comb==="GASOLINA"?6.19+m*.01:5.86+m*.025;
+  AB.push({m,d,t:Date.UTC(Y,m,d),placa:v.placa,modelo:v.modelo,tipo:v.tipo,reg:v.reg,cc:v.cc,ver:v.ver,mot:mo.nome,mat:mo.mat,km,lt,meta:v.meta,preco,custo:lt*preco,ltEsp:km/v.meta,custoEsp:km/v.meta*preco,cx:Math.round(btw(...v.cx)),ok:R()>.11})})}
+const ORC=MESES.map((_,m)=>sum(AB.filter(a=>a.m===m),a=>a.custoEsp)*(1.0+btw(-.03,.035)));
+function agg(rows){const km=sum(rows,r=>r.km),lt=sum(rows,r=>r.lt),le=sum(rows,r=>r.ltEsp),c=sum(rows,r=>r.custo),ce=sum(rows,r=>r.custoEsp),cx=sum(rows,r=>r.cx);
+  return{n:rows.length,km,lt,le,c,ce,real:lt?km/lt:0,meta:le?km/le:0,perf:lt?le/lt:0,dif:c-ce,lcx:cx?lt/cx:0,valid:rows.length?rows.filter(r=>r.ok).length/rows.length:0}}
+
+/* pneus */
+const POS={7:["1EE","1DE","2EEI","2EEE","2DEI","2DEE","EST"],11:["1EE","1DE","2EEI","2EEE","2DEI","2DEE","3EEI","3EEE","3DEI","3DEE","EST"],5:["1EE","1DE","2EE","2DE","EST"],4:["1EE","1DE","2EE","2DE"]};
+const DIM={"TOCO":"275/80 R22.5","TRUCK":"275/80 R22.5","TRUCK 3/4":"235/75 R17.5","VAN":"225/65 R16","FIORINO":"175/70 R14","CAVALO 6X2":"295/80 R22.5","EMPILHADEIRA":"700/12 R12","CARRO":"185/65 R15","CARRETA SIDER":"295/80 R22.5","TRUCK FRETEIRO":"275/80 R22.5"};
+const VIDAS=["1ª vida","2ª vida (1ª recapagem)","3ª vida (2ª recapagem)"],MODP=["RODOVIÁRIO R1","TRAÇÃO T88","LISO L22","MISTO M5"];
+const EMP=[0,1].map(i=>({placa:"EMP-0"+(i+1),tipo:"EMPILHADEIRA",modelo:"GLP 2.5T",cc:"201-ARMAZÉM",unid:i?"UNIDADE B":"UNIDADE A"}));
+const PNV=VEIC.map(v=>({placa:v.placa,tipo:v.tipo,modelo:v.modelo,cc:v.cc,unid:v.unid})).concat(EMP);
+const PN=[],AFER=[];
+PNV.forEach((v,vi)=>{const np=v.tipo==="TOCO"||v.tipo==="TRUCK 3/4"?7:v.tipo==="TRUCK"||v.tipo==="CAVALO 6X2"?11:v.tipo==="EMPILHADEIRA"?4:5;let km=Math.round(btw(40000,380000));
+  const tires=POS[np].map(p=>({fogo:String(Math.floor(btw(100000,699999))),pos:p,vida:R()<.6?VIDAS[0]:R()<.75?VIDAS[1]:VIDAS[2],s0:btw(9,17),w:btw(.45,1.05)*(v.tipo==="EMPILHADEIRA"?.6:1),off:[btw(-.4,.2),btw(0,.4),btw(0,.4),btw(-.2,.4)],base:0}));
+  for(let m=0;m<12;m++){km+=Math.round(btw(3000,7500));const day=Math.floor(btw(3,24)),ideal=Date.UTC(Y,m,day),atr=R()<.11?Math.min(Math.floor(btw(2,12)),28-day):0,done=Date.UTC(Y,m,day+atr);
+    AFER.push({placa:v.placa,cc:v.cc,unid:v.unid,m,ideal,done,atr,sit:atr?"REALIZADA COM ATRASO":"REALIZADA NO PRAZO"});
+    tires.forEach(t=>{let s=t.s0-t.w*(m-t.base);if(s<2.6){t.s0=btw(12,16);t.base=m;t.vida=VIDAS[Math.min(2,VIDAS.indexOf(t.vida)+1)];s=t.s0;t.fogo=String(Math.floor(btw(100000,699999)))}
+      const v4=t.off.map(o=>Math.max(1.6,s+o));PN.push({placa:v.placa,cc:v.cc,unid:v.unid,m,km,fogo:t.fogo,pos:t.pos,vida:t.vida,si:v4[0],sci:v4[1],sce:v4[2],se:v4[3],min:Math.min(...v4),dim:DIM[v.tipo],mod:v.tipo==="EMPILHADEIRA"?"MACIÇO":MODP[vi%4]})})}});
+const CONS={"101-PUXADA":[],"201-ARMAZÉM":[],"501-ENTREGA":[]};Object.keys(CONS).forEach((k,i)=>{let b=[.955,.99,.97][i];for(let m=0;m<12;m++){b+=gauss()*.012;b=Math.min(1.04,Math.max(.9,b));CONS[k].push(b)}});
+
+/* multas */
+const GRAV={"MÉDIA":130.16,"GRAVE":195.23,"GRAVÍSSIMA":293.47};
+const INFR=[["TRANSITAR EM VELOCIDADE SUPERIOR À MÁXIMA PERMITIDA EM ATÉ 20%","MÉDIA","VELOCIDADE",11],["TRANSITAR EM VELOCIDADE SUPERIOR À MÁXIMA PERMITIDA ENTRE 20% E 50%","GRAVE","VELOCIDADE",4],["ESTACIONAR SOBRE A FAIXA DESTINADA A PEDESTRE","GRAVE","ESTACIONAMENTO",3],["AVANÇAR O SINAL VERMELHO DO SEMÁFORO","GRAVÍSSIMA","SINAL",2],["ESTACIONAR AFASTADO DA GUIA DA CALÇADA","MÉDIA","ESTACIONAMENTO",2],["ESTACIONAR NA PISTA DE ROLAMENTO","GRAVE","ESTACIONAMENTO",2],["ULTRAPASSAR PELA CONTRAMÃO LINHA DE DIVISÃO DE FLUXOS","GRAVÍSSIMA","ULTRAPASSAGEM PERIGOSA",2],["TRANSITAR PELO ACOSTAMENTO","GRAVÍSSIMA","ULTRAPASSAGEM PERIGOSA",1]];
+const TRAT={"MÉDIA":["ADV. VERBAL / RECICLAGEM DIREÇÃO DEF.","SUSPENSÃO DE 1"],"GRAVE":["SUSPENSÃO DE 1","ADV. ESCRITA / RECICLAGEM DIREÇÃO DEF.","RECICLAGEM DIREÇÃO DEF."],"GRAVÍSSIMA":["SUSPENSÃO DE 3"]};
+const CIDM=["Alagoinhas","Feira de Santana","Salvador","Serrinha","Juazeiro","Paulo Afonso","Aracaju","Esplanada","Ribeira do Pombal","Camaçari"];
+const ORIG=["CONSULTA SITE","RECEB. E-MAIL MATRIZ","RECEB. CORRESP. UNIDADE"];
+const MUL=[];INFR.forEach(([desc,grav,mod,n])=>{for(let i=0;i<n;i++){const v=pick(VEIC.filter(x=>x.tipo!=="FIORINO")),mo=pick(v.mots),m=Math.floor(btw(0,12)),rec=Date.UTC(Y,m,Math.floor(btw(1,26))),t=R()<.06?"NÃO APLICÁVEL":pick(TRAT[grav]);
+  MUL.push({desc,grav,mod,valor:GRAV[grav],placa:v.placa,mot:mo.nome,setor:v.pux?"PUXADA":"ENTREGA",cid:mod==="VELOCIDADE"?pick(CIDM):pick(CIDM.slice(0,4)),m,rec,acao:t==="NÃO APLICÁVEL"?null:rec+Math.floor(btw(1,7))*DAY,trat:t,orig:pick(ORIG)})}});
+MUL.sort((a,b)=>b.rec-a.rec);
+
+/* checklist */
+const OPER=[0,1,2].map(i=>({nome:["URIEL FONSECA","VALTER MOTA","WESLEY PRADO"][i],mat:String(520+i*13)}));
+const CK=[],CKMETA=[.9,.9,.9,1,1,1,1,1,1,1,1,1],TMIN=3;
+for(let m=0;m<12;m++){const first=new Date(Date.UTC(Y,m,1)).getUTCDay();for(let d=1;d<=daysIn(m);d++){if(isSun(m,d))continue;
+  const items=VEIC.map(v=>({placa:v.placa,cc:v.cc,unid:v.unid,quem:pick(v.mots)})).concat(EMP.map((e,i)=>({placa:e.placa,cc:e.cc,unid:e.unid,quem:pick(OPER)})));
+  items.forEach(it=>{if(R()>.84)return;["SAÍDA","RETORNO"].forEach(tp=>{const r=R(),stt=r<.018+(m<3?.02:0)?"NÃO REALIZADO":r<.085?"REALIZADO COM NOK":"REALIZADO";const min=stt==="NÃO REALIZADO"?0:R()<.03?Math.round(btw(1,2.4)):Math.round(btw(3,tp==="SAÍDA"?14:10));
+    CK.push({m,d,t:Date.UTC(Y,m,d),sem:Math.ceil((d+first)/7),placa:it.placa,cc:it.cc,unid:it.unid,tipo:tp,st:stt,mat:it.quem.mat,nome:it.quem.nome,min,prio:stt==="REALIZADO COM NOK"?(R()<.15?"CRÍTICA":R()<.45?"ALTA":"BAIXA"):""})})})}}
+const PERD={};CK.forEach(c=>{if(c.st==="NÃO REALIZADO"||(c.min&&c.min<TMIN))PERD[c.mat]=(PERD[c.mat]||0)+1});
+const PESS=MOT.map(m=>({mat:m.mat,nome:m.nome,cc:m.cc})).concat(OPER.map(o=>({mat:o.mat,nome:o.nome,cc:"201-ARMAZÉM"})));
+const PONT={};PESS.forEach(p=>PONT[p.mat]=Math.max(85,100-Math.round((PERD[p.mat]||0)*btw(0,.32))));
+const FX=[["FAIXA 1 · 100 · OK","var(--good)"],["FAIXA 2 · 95 a 99 · ADV. VERBAL","var(--neutral)"],["FAIXA 3 · 90 a 94 · ADV. ESCRITA","var(--c2)"],["FAIXA 4 · 85 a 89 · SUSPENSÃO","var(--bad)"]];
+const faixa=p=>p>=100?0:p>=95?1:p>=90?2:3;
+const STS=["REALIZADO","REALIZADO COM NOK","NÃO REALIZADO"],STC={"REALIZADO":"var(--good)","REALIZADO COM NOK":"var(--neutral)","NÃO REALIZADO":"var(--bad)"};
+
+/* documentos */
+const FR=[];const MUNI=["Alagoinhas","Serrinha","Catu","Esplanada","Entre Rios","Conceição do Coité"];
+const SPEC={"TOCO":[13000,5600,"10 plts"],"TRUCK":[23000,7900,"14 plts"],"TRUCK 3/4":[10800,5210,"6 plts"],"VAN":[3500,2060,"—"],"FIORINO":[1960,1250,"—"],"CAVALO 6X2":[16000,8700,"—"],"CARRETA SIDER":[33000,8800,"28 plts"],"EMPILHADEIRA":[4200,3900,"—"],"CARRO":[1700,1100,"—"],"TRUCK FRETEIRO":[23000,7800,"14 plts"]};
+const FIPE={"VW/13.180":265e3,"VW/24.280":398e3,"VW/11.180 DELIVERY":228e3,"RENAULT/MASTER":185e3,"FIAT/FIORINO":92e3,"VOLVO/FH 460":690e3,"SCANIA/R450":655e3,"RANDON/SR SIDER":198e3,"YALE/GLP 2.5T":160e3,"VW/POLO":98e3,"MB/ATEGO 2426":410e3};
+const dt=(a,b)=>REF+Math.round(btw(a,b))*DAY;
+function nv(o){const s=SPEC[o.tipo],heavy=!["EMPILHADEIRA","CARRO","FIORINO","CARRETA SIDER"].includes(o.tipo);
+  return{...o,marca:o.modelo.split("/")[0],ano:2017+Math.floor(btw(1,9)),cap:s[2],fipe:FIPE[o.modelo]*btw(.86,1.04),km:Math.round(btw(o.tipo==="EMPILHADEIRA"?2000:15000,o.tipo==="CAVALO 6X2"?520000:260000)),muni:pick(MUNI),pbt:s[0],tara:s[1],
+    venDoc:o.tipo==="EMPILHADEIRA"?null:dt(-12,330),venExt:dt(-8,360),venCro:heavy?dt(4,700):null,tele:o.tipo==="EMPILHADEIRA"?"NÃO":R()<.86?"SIM":"NÃO",lacre:String(Math.floor(btw(100000,999999))),pneu:DIM[o.tipo]||"295/80 R22.5",sit:R()<.88?"ATIVO":R()<.5?"RESERVA":"MANUTENÇÃO"}}
+VEIC.forEach(v=>FR.push(nv({placa:v.placa,modelo:v.modelo,tipo:v.tipo,op:v.pux?"PUXADA":"ENTREGA"})));
+for(let i=0;i<2;i++)FR.push(nv({placa:plate(),modelo:"RANDON/SR SIDER",tipo:"CARRETA SIDER",op:"PUXADA"}));
+for(let i=0;i<3;i++)FR.push(nv({placa:plate(),modelo:"VW/POLO",tipo:"CARRO",op:"LEVE"}));
+EMP.forEach(e=>FR.push(nv({placa:e.placa,modelo:"YALE/GLP 2.5T",tipo:"EMPILHADEIRA",op:"ARMAZÉM"})));
+for(let i=0;i<3;i++)FR.push(nv({placa:plate(),modelo:"MB/ATEGO 2426",tipo:"TRUCK FRETEIRO",op:"FRETEIRO"}));
+const ITENS=f=>[["Documento",f.venDoc],["Extintor",f.venExt],["Cronotacógrafo",f.venCro]].filter(x=>x[1]!=null);
+const conf=f=>{const it=ITENS(f);return it.filter(x=>x[1]>=REF).length/it.length};
+const vst=t=>{const d=Math.round((t-REF)/DAY);return d<0?"bad":d<=30?"neutral":"good"};
+const VTXT={bad:"VENCIDO",neutral:"VENCE EM ATÉ 30 DIAS",good:"EM DIA"};
+
+/* ===================== páginas ===================== */
+const ICON={
+ geral:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+ diesel:`<svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M3 21h13"/><rect x="6.5" y="6" width="6" height="4" rx="1"/><path d="M15 9h2l2 2.5V17a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>`,
+ pneu:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>`,
+ afer:`<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>`,
+ multa:`<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>`,
+ multa2:`<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-6"/></svg>`,
+ check:`<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m8.5 10 1.5 1.5 3-3M8.5 16l1.5 1.5 3-3"/></svg>`,
+ metric:`<svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>`,
+ doc:`<svg viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>`,
+ sobre:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>`};
+const PAGES=[{g:"Resumo",id:"geral",n:"Visão geral"},{g:"Operação",id:"diesel",n:"Diesel"},{g:"Operação",id:"pneu",n:"Pneus · Sulco"},{g:"Operação",id:"afer",n:"Pneus · Aferições"},{g:"Segurança",id:"multa",n:"Multas · Gestão"},{g:"Segurança",id:"multa2",n:"Multas · Detalhe"},{g:"Segurança",id:"check",n:"Checklist"},{g:"Segurança",id:"metric",n:"Checklist · Métricas"},{g:"Cadastro",id:"doc",n:"Frota · Documentos"},{g:"Projeto",id:"sobre",n:"Sobre o projeto"}];
+
+/* ---------- VISÃO GERAL ---------- */
+const GS={mes:"dezembro"};
+function alertas(){const A=[];
+  FR.forEach(f=>ITENS(f).forEach(([it,t])=>{const s=vst(t);if(s!=="good")A.push({s,area:"Documentos",item:`${f.placa} · ${it}`,det:`${VTXT[s]} · ${dstr(t)}`,ord:t})}));
+  const last=PN.filter(p=>p.m===11);last.filter(p=>p.min<3.2).forEach(p=>A.push({s:p.min<3?"bad":"neutral",area:"Pneus",item:`${p.placa} · ${p.pos} · fogo ${p.fogo}`,det:`Menor sulco ${nf(p.min)} mm`,ord:p.min}));
+  PESS.filter(p=>faixa(PONT[p.mat])>=2).forEach(p=>A.push({s:faixa(PONT[p.mat])===3?"bad":"neutral",area:"Checklist",item:`Matrícula ${p.mat}`,det:`${PONT[p.mat]} pontos · ${FX[faixa(PONT[p.mat])][0].split("· ").pop()}`,ord:PONT[p.mat]}));
+  [...groupBy(AB.filter(a=>a.m===11),a=>a.placa)].map(([k,v])=>({k,...agg(v)})).filter(x=>x.perf<.96).forEach(x=>A.push({s:x.perf<.93?"bad":"neutral",area:"Diesel",item:x.k,det:`${pct(x.perf)} da meta de km/l em dezembro`,ord:x.perf}));
+  return A.sort((a,b)=>(a.s===b.s?0:a.s==="bad"?-1:1)||a.area.localeCompare(b.area))}
+function renderGeral(){
+  const m=MESES.indexOf(GS.mes),pm=Math.max(0,m-1);
+  const dA=agg(AB.filter(a=>a.m===m)),dP=agg(AB.filter(a=>a.m===pm));
+  const ckM=CK.filter(c=>c.m===m),ad=ckM.length?ckM.filter(c=>c.st!=="NÃO REALIZADO").length/ckM.length:0;
+  const afM=AFER.filter(a=>a.m===m),noP=afM.length?afM.filter(a=>!a.atr).length/afM.length:0;
+  const mu=MUL.filter(x=>x.m<=m),muM=MUL.filter(x=>x.m===m),lastMul=mu.length?Math.max(...mu.map(x=>x.rec)):null,refM=Date.UTC(Y,m,daysIn(m));
+  const cf=sum(FR,conf)/FR.length;
+  const trendD=MESES.map((_,i)=>i<=m?agg(AB.filter(a=>a.m===i)).perf:null);
+  const trendC=MESES.map((_,i)=>{if(i>m)return null;const c=CK.filter(x=>x.m===i);return c.filter(x=>x.st!=="NÃO REALIZADO").length/c.length});
+  const trendA=MESES.map((_,i)=>{if(i>m)return null;const c=AFER.filter(x=>x.m===i);return c.filter(x=>!x.atr).length/c.length});
+  const trendM=MESES.map((_,i)=>i<=m?MUL.filter(x=>x.m===i).length:null);
+  const sD=st(dA.perf,1,.03),sC=st(ad,CKMETA[m],.05),sA=st(noP,.9,.07);
+  const regs=["REGIÃO 1","REGIÃO 2","REGIÃO 3","REGIÃO 4","PUXADA"].map(r=>{const a=agg(AB.filter(x=>x.m===m&&x.reg===r));return{l:r,v:a.perf,meta:1,s:st(a.perf,1,.03),txt:pct(a.perf)}});
+  const al=alertas();
+  $("#main").innerHTML=head("Visão geral","Os indicadores das cinco frentes de frota em uma tela, com meta e alertas para agir.")+
+  `<div class="filters" style="max-width:340px">${sel("gm","Mês de referência",MESES,GS.mes,false)}</div>`+
+  sec("Visão rápida","como estamos no mês")+
+  `<div class="kpis">
+    ${kpi({t:"Diesel · km/l x meta",v:pct(dA.perf),status:sD,chip:STL[sD],meta:`${nf(dA.real)} real · ${nf(dA.meta)} meta`,trend:trendD})}
+    ${kpi({t:"Resultado combustível",v:kbrl(-dA.dif),status:dA.dif<=0?"good":"bad",chip:dA.dif<=0?"Economia":"Prejuízo",meta:"custo esperado − real"})}
+    ${kpi({t:"Aderência checklist",v:pct(ad),status:sC,chip:`Meta ${pct(CKMETA[m],0)}`,meta:`${ckM.length} previstos`,trend:trendC})}
+    ${kpi({t:"Aferição no prazo",v:pct(noP),status:sA,chip:"Meta 90%",meta:`${afM.length} aferições`,trend:trendA})}
+    ${kpi({t:"Multas no mês",v:String(muM.length),status:muM.length?"neutral":"good",chip:brl(sum(muM,x=>x.valor)),meta:`${lastMul!=null?Math.max(0,Math.round((refM-lastMul)/DAY)):"—"} dias sem multa`,trend:trendM})}
+    ${kpi({t:"Conformidade documental",v:pct(cf),status:st(cf,.98,.04),chip:`${al.filter(a=>a.area==="Documentos").length} pendências`,meta:`${FR.length} veículos`})}
+  </div>`+
+  sec("Onde está o desvio","evolução e comparação com a meta")+
+  `<div class="g">
+    <div class="card c8"><h3>Indicadores mês a mês</h3><div class="sub">Linha tracejada = meta. Diesel em % da meta de km/l; checklist em % de realização; aferições em % no prazo.</div>${legend([["Diesel (% da meta)","var(--c1)"],["Checklist (aderência)","var(--c3)"],["Aferição no prazo","var(--c2)"],["Meta 100%","var(--mute)",1]])}${W(lineChart({labels:MS3,series:[{color:"var(--c1)",values:trendD},{color:"var(--c3)",values:trendC},{color:"var(--c2)",values:trendA},{color:"var(--mute)",dash:1,values:MS3.map(()=>1)}],h:250,fmt:v=>nf(v*100,0)+"%",pctAxis:true,showVals:false}),520)}</div>
+    <div class="card c4"><h3>Diesel por região</h3><div class="sub">% da meta de km/l em ${GS.mes} · traço = meta</div>${hbars(regs,{max:1.15,fmt:v=>pct(v)})}
+      <div style="margin-top:14px"><h3>Multas por mês</h3><div class="sub">Quantidade no ano até ${GS.mes}</div>${groupedBars({labels:MS3.slice(0,m+1),series:[{name:"Multas",color:"var(--c7)",values:trendM.slice(0,m+1)}],w:420,h:150})}</div></div>
+  </div>`+
+  sec("Para agir","alertas por exceção · fechamento de dezembro")+
+  `<div class="card"><div class="tw" style="max-height:360px"><table class="t"><thead><tr><th>Status</th><th>Frente</th><th>Item</th><th>Detalhe</th></tr></thead><tbody>${al.map(a=>`<tr><td><span class="chip ${a.s}">${a.s==="bad"?"Crítico":"Atenção"}</span></td><td>${a.area}</td><td>${esc(a.item)}</td><td>${esc(a.det)}</td></tr>`).join("")}</tbody></table></div><div class="cap">${al.filter(a=>a.s==="bad").length} críticos e ${al.filter(a=>a.s!=="bad").length} em atenção. Regras: documento vencido ou a vencer em 30 dias, sulco abaixo de 3,2 mm, motorista nas faixas 3 e 4 do checklist, placa abaixo de 96% da meta de km/l.</div></div>`;
+  bind(GS,{gm:"mes"},renderGeral);
+}
+
+/* ---------- DIESEL ---------- */
+const DS={mes:"",cc:"",reg:"",modelo:"",ver:"",mot:"",placa:""};
+const dRows=(o={})=>AB.filter(a=>(o.noMes||!DS.mes||MESES[a.m]===DS.mes)&&(!DS.cc||a.cc===DS.cc)&&(!DS.reg||a.reg===DS.reg)&&(!DS.modelo||a.modelo===DS.modelo)&&(!DS.ver||a.ver===DS.ver)&&(!DS.mot||a.mot===DS.mot)&&(!DS.placa||a.placa===DS.placa));
+function renderDiesel(){
+  const rows=dRows(),A=agg(rows),yr=dRows({noMes:1}),byM=MESES.map((_,i)=>agg(yr.filter(a=>a.m===i)));
+  const mi=DS.mes?MESES.indexOf(DS.mes):11,prev=mi>0?byM[mi-1]:null;
+  const orc=DS.mes?ORC[mi]:sum(ORC),scope=!DS.cc&&!DS.reg&&!DS.modelo&&!DS.ver&&!DS.mot&&!DS.placa;
+  const sP=st(A.perf,1,.03);
+  const daily=DS.mes?Array.from({length:daysIn(mi)},(_,i)=>i+1).map(d=>{const r=rows.filter(a=>a.d===d);return r.length?agg(r):null}):null;
+  const mots=[...groupBy(rows,r=>r.mot)].map(([k,v])=>({k,mat:v[0].mat,...agg(v)})).sort((a,b)=>b.dif-a.dif);
+  const byReg=[...groupBy(rows,r=>r.reg)].map(([k,v])=>({k,...agg(v)})).sort((a,b)=>a.k.localeCompare(b.k));
+  const byTipo=[...groupBy(rows,r=>r.tipo)].map(([k,v])=>({k,...agg(v)})).sort((a,b)=>b.perf-a.perf);
+  $("#main").innerHTML=head("Diesel","Consumo por meta de região, custo esperado x real e orçado 2025.")+
+  `<div class="filters">${sel("dm","Mês",MESES,DS.mes)}${sel("dc","Centro de custo",["501-ENTREGA","101-PUXADA"],DS.cc)}${sel("dr","Região",[...REG,"PUXADA"],DS.reg)}${sel("dmo","Modelo",uniq(VEIC.map(v=>v.modelo)),DS.modelo)}${sel("dv","Versão",["EURO 5","EURO 6","N/A"],DS.ver)}${sel("dmt","Motorista",MOT.map(m=>m.nome),DS.mot)}${sel("dp","Placa",VEIC.map(v=>v.placa).sort(),DS.placa)}</div>`+
+  sec("Visão rápida",DS.mes?`${DS.mes} de 2025`:"acumulado 2025")+
+  `<div class="kpis">
+    ${kpi({t:"Média real x meta região",v:`${nf(A.real)} <span style="font-size:15px;color:var(--mute)">km/l</span>`,status:sP,chip:pct(A.perf)+" da meta",meta:`meta ${nf(A.meta)}`,trend:byM.map(x=>x.n?x.perf:null)})}
+    ${kpi({t:"Resultado (prej. x econ.)",v:kbrl(-A.dif),status:A.dif<=0?"good":"bad",chip:A.dif<=0?"Economia":"Prejuízo",meta:`${nf(-(A.lt-A.le),0)} L vs esperado`})}
+    ${kpi({t:"Custo combustível",v:kbrl(A.c),status:scope?st(A.c,orc,orc*.02,false):"info",chip:scope?`Orçado ${kbrl(orc)}`:"orçado só no total",meta:prev&&DS.mes?`${A.c>=prev.c?"+":""}${pct(A.c/prev.c-1)} vs mês ant.`:""})}
+    ${kpi({t:"Km rodado",v:nf(A.km,0),status:"info",meta:`${nf(A.n,0)} abastecimentos`})}
+    ${kpi({t:"Litros abastecidos",v:nf(A.lt,0),status:"info",meta:`${nf(A.lcx,2)} L por caixa · meta 0,45`,chip:A.lcx<=.45?"L/caixa ok":"L/caixa alto"})}
+    ${kpi({t:"Lançamentos validados",v:pct(A.valid),status:st(A.valid,.9,.05),meta:"km e bomba conferidos (OK/NOK)"})}
+  </div>`+
+  sec("Onde está o desvio","")+
+  `<div class="g">
+    <div class="card c4"><h3>Performance de custo</h3><div class="sub">Custo esperado pela meta ÷ custo real</div>${gauge({value:A.c?A.ce/A.c:0,max:1.4,color:STV[st(A.c?A.ce/A.c:0,1,.03)],center:A.c?pct(A.ce/A.c,0):"—",minL:"0%",maxL:"140%",marker:1})}<div class="mini"><div><small>Custo esperado</small><b>${kbrl(A.ce)}</b></div><div><small>Custo real</small><b>${kbrl(A.c)}</b></div></div></div>
+    <div class="card c8"><h3>Painel de média</h3><div class="sub">${DS.mes?"Média real por dia":"Média real por mês"} x meta da região (km/l)</div>${legend([["Média real","var(--c1)"],["Meta região","var(--c2)",1]])}${DS.mes?W(lineChart({labels:daily.map((_,i)=>String(i+1)),series:[{color:"var(--c1)",values:daily.map(x=>x&&x.real)},{color:"var(--c2)",dash:1,values:daily.map(x=>x&&x.meta)}],h:240,showVals:false}),520):W(lineChart({labels:MS3,series:[{color:"var(--c1)",values:byM.map(x=>x.n?x.real:null)},{color:"var(--c2)",dash:1,values:byM.map(x=>x.n?x.meta:null)}],h:240}),520)}</div>
+    <div class="card c5"><h3>Média x meta por região</h3><div class="sub">% da meta de km/l · traço = 100%</div>${hbars(byReg.map(r=>({l:r.k,v:r.perf,meta:1,s:st(r.perf,1,.03),txt:`${nf(r.real)} / ${nf(r.meta)} · ${pct(r.perf,0)}`})),{max:1.2})}
+      <h3 style="margin-top:14px">Por tipo de veículo</h3><div class="sub">real / meta (km/l)</div>${hbars(byTipo.map(r=>({l:r.k,v:r.perf,meta:1,s:st(r.perf,1,.03),txt:`${nf(r.real)} / ${nf(r.meta)} · ${pct(r.perf,0)}`})),{max:1.2})}</div>
+    <div class="card c7"><h3>Orçado x realizado 2025</h3><div class="sub">Custo de combustível por mês (R$ mil) · ${scope?"frota toda":"orçado disponível só para a frota toda"}</div>${legend([["Realizado abaixo do orçado","var(--good)"],["Realizado acima do orçado","var(--bad)"],["Orçado","var(--mute)",1]])}${W(groupedBars({labels:MS3,series:[{name:"Realizado",values:byM.map(x=>x.c/1000),color:i=>scope?(byM[i].c<=ORC[i]?"var(--good)":"var(--bad)"):"var(--c1)"}],line:scope?{color:"var(--mute)",values:ORC.map(v=>v/1000)}:null,h:250,fmt:v=>nf(v,0)}),480)}</div>
+  </div>`+
+  sec("Detalhe","prejuízo x economia e lançamentos")+
+  `<div class="g">
+    <div class="card c7"><h3>Prejuízo x economia por motorista</h3><div class="sub">Litro e custo esperados pela meta da região × realizado · ordenado do maior prejuízo</div><div class="tw"><table class="t"><thead><tr><th>Motorista</th><th>Matr.</th><th class="n">Média</th><th class="n">Meta</th><th class="n">Litros</th><th class="n">Litro esperado</th><th class="n">Custo − esperado</th></tr></thead><tbody>${mots.map(r=>`<tr><td>${esc(r.k)}</td><td>${r.mat}</td><td class="n">${nf(r.real)}</td><td class="n">${nf(r.meta)}</td><td class="n">${nf(r.lt,0)}</td><td class="n">${nf(r.le,0)}</td><td class="n"><span class="chip ${r.dif>0?"bad":"good"}">${brl(r.dif,0)}</span></td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${nf(A.real)}</td><td class="n">${nf(A.meta)}</td><td class="n">${nf(A.lt,0)}</td><td class="n">${nf(A.le,0)}</td><td class="n">${brl(A.dif,0)}</td></tr></tfoot></table></div></div>
+    <div class="card c5"><h3>Últimos abastecimentos</h3><div class="sub">50 mais recentes do filtro</div><div class="tw"><table class="t"><thead><tr><th>Data</th><th>Placa</th><th>Região</th><th class="n">Km</th><th class="n">Média</th><th class="n">Meta</th><th>Valid.</th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.t-a.t).slice(0,50).map(r=>`<tr><td>${dstr(r.t)}</td><td>${r.placa}</td><td>${r.reg}</td><td class="n">${r.km}</td><td class="n" style="color:${r.km/r.lt>=r.meta?"var(--good-t)":"var(--bad-t)"};font-weight:700">${nf(r.km/r.lt)}</td><td class="n">${nf(r.meta,1)}</td><td>${r.ok?"OK":`<span class="chip neutral">NOK</span>`}</td></tr>`).join("")}</tbody></table></div></div>
+  </div>`;
+  bind(DS,{dm:"mes",dc:"cc",dr:"reg",dmo:"modelo",dv:"ver",dmt:"mot",dp:"placa"},renderDiesel);
+}
+
+/* ---------- PNEUS · SULCO ---------- */
+const SUL=[["SULCO INTERNO","si","var(--c4)"],["SULCO CENTRAL INTERNO","sci","var(--c2)"],["SULCO CENTRAL EXTERNO","sce","var(--c1)"],["SULCO EXTERNO","se","var(--c3)"]];
+const PS={unid:"",placa:"",mes:"dezembro",vida:"",pos:""};
+const sulS=v=>v<3?"bad":v<5?"neutral":"good";
+function renderPneu(){
+  const mi=MESES.indexOf(PS.mes);
+  const placas=PNV.filter(v=>!PS.unid||v.unid===PS.unid).map(v=>v.placa);if(PS.placa&&!placas.includes(PS.placa))PS.placa="";
+  const frota=PN.filter(p=>p.m===mi&&(!PS.unid||p.unid===PS.unid)&&(!PS.vida||p.vida===PS.vida)&&(!PS.pos||p.pos===PS.pos));
+  const pl=PS.placa||[...groupBy(frota,p=>p.placa)].map(([k,v])=>({k,m:Math.min(...v.map(x=>x.min))})).sort((a,b)=>a.m-b.m)[0]?.k||placas[0];
+  const rows=frota.filter(p=>p.placa===pl).sort((a,b)=>a.min-b.min);
+  const v=PNV.find(x=>x.placa===pl),af=AFER.find(a=>a.placa===pl&&a.m===mi),ref=Date.UTC(Y,mi,daysIn(mi)),dias=af?Math.round((ref-af.done)/DAY):99,est=dias<=20?0:dias<=30?1:2;
+  const c3=frota.filter(p=>p.min<3).length,c5=frota.filter(p=>p.min>=3&&p.min<5).length;
+  const byV=[...groupBy(frota,p=>p.placa)].map(([k,vv])=>({k,m:Math.min(...vv.map(x=>x.min))})).sort((a,b)=>a.m-b.m).slice(0,12);
+  const ytd=Object.values(CONS).map(a=>sum(a.slice(0,mi+1))/(mi+1)),cy=sum(ytd)/3;
+  $("#main").innerHTML=head("Pneus · Sulco","Milimetragem por pneu e posição, pneus perto da troca e consumo/desgaste x meta.")+
+  `<div class="filters">${sel("pu","Unidade",["UNIDADE A","UNIDADE B"],PS.unid)}${sel("pp","Placa",placas,PS.placa)}${sel("pm","Mês",MESES,PS.mes,false)}${sel("pv","Vida atual",VIDAS,PS.vida)}${sel("po","Posição pneu",POS[11].concat(["2EE","2DE"]),PS.pos)}</div>`+
+  sec("Visão rápida",`aferição de ${PS.mes}`)+
+  `<div class="kpis">
+    ${kpi({t:"Pneus aferidos",v:String(frota.length),status:"info",meta:`${uniq(frota.map(p=>p.placa)).length} veículos`})}
+    ${kpi({t:"Abaixo de 3 mm · retirar",v:String(c3),status:c3?"bad":"good",chip:c3?"Troca imediata":"Nenhum"})}
+    ${kpi({t:"3 a 5 mm · programar",v:String(c5),status:c5?"neutral":"good",meta:"entram no plano de troca"})}
+    ${kpi({t:"Menor sulco da frota",v:frota.length?nf(Math.min(...frota.map(p=>p.min)))+" mm":"—",status:frota.length?sulS(Math.min(...frota.map(p=>p.min))):"info"})}
+    ${kpi({t:"Consumo/desgaste YTD",v:pct(cy),status:st(cy,1,.03),chip:"Meta 100%",meta:`gap ${pct(1-cy)}`,trend:MESES.map((_,i)=>i<=mi?(CONS["101-PUXADA"][i]+CONS["201-ARMAZÉM"][i]+CONS["501-ENTREGA"][i])/3:null)})}
+  </div>`+
+  sec("Onde está o desvio",`placa ${pl}${PS.placa?"":" (a de menor sulco no filtro)"}`)+
+  `<div class="g">
+    <div class="card c8"><h3>Painel sulco</h3><div class="sub">4 medidas por pneu (mm), do menor para o maior sulco · borda colorida = situação do menor sulco</div>${legend(SUL.map(s=>[s[0],s[2]]))}<div class="sulco">${rows.map(r=>`<div class="col" style="border-top:4px solid ${STV[sulS(r.min)]};padding-top:4px">${[...SUL].reverse().map(s=>`<div class="cell" style="background:${s[2]}">${nf(r[s[1]])}</div>`).join("")}<div class="lbl"><b>${r.pos}</b><br>${r.fogo}</div></div>`).join("")||`<p class="cap">Sem aferição no filtro.</p>`}</div></div>
+    <div class="card c4"><h3>Estado aferição</h3><div class="sub">Prazo de 30 dias entre aferições</div><div class="est">${["Aferição realizada","Próximo do vencimento","Vencido"].map((t,i)=>`<div class="${i===est?"on":""}" style="--cc:${["var(--good)","var(--neutral)","var(--bad)"][i]}">${t}</div>`).join("")}</div>
+      <div class="mini"><div><small>Quilometragem</small><b>${rows[0]?nf(rows[0].km,0):"—"}</b></div><div><small>Dimensão</small><b>${v?DIM[v.tipo]:"—"}</b></div><div><small>Data da aferição</small><b>${af?dstr(af.done):"—"}</b></div><div><small>Modelo do pneu</small><b>${rows[0]?rows[0].mod:"—"}</b></div></div>
+      </div>
+    <div class="card c4"><h3>Menor sulco por veículo</h3><div class="sub">12 piores do filtro (mm)</div>${hbars(byV.map(x=>({l:x.k,v:x.m,s:sulS(x.m),txt:nf(x.m)+" mm"})),{max:16})}</div>
+    <div class="card c8"><h3>Consumo/desgaste de pneu x meta por C.C</h3><div class="sub">Índice mensal (meta = 100%) · 101 Puxada, 201 Armazém, 501 Entrega</div>${legend([["101 · Puxada","var(--c1)"],["201 · Armazém","var(--c2)"],["501 · Entrega","var(--c3)"],["Meta","var(--mute)",1]])}${W(lineChart({labels:MS3,series:[{color:"var(--c1)",values:CONS["101-PUXADA"]},{color:"var(--c2)",values:CONS["201-ARMAZÉM"]},{color:"var(--c3)",values:CONS["501-ENTREGA"]},{color:"var(--mute)",dash:1,values:MS3.map(()=>1)}],h:250,fmt:v=>nf(v*100,1)+"%",pctAxis:true,showVals:false}),520)}</div>
+  </div>`+
+  sec("Detalhe","")+
+  `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Pneu (fogo)</th><th>Posição</th><th>Vida</th>${SUL.map(s=>`<th class="n">${s[0].replace("SULCO ","")}</th>`).join("")}<th class="n">Menor</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.fogo}</td><td>${p.pos}</td><td>${p.vida}</td>${SUL.map(s=>`<td class="n">${nf(p[s[1]])}</td>`).join("")}<td class="n"><span class="chip ${sulS(p.min)}">${nf(p.min)}</span></td></tr>`).join("")}</tbody></table></div></div>`;
+  bind(PS,{pu:"unid",pp:"placa",pm:"mes",pv:"vida",po:"pos"},renderPneu);
+}
+
+/* ---------- PNEUS · AFERIÇÕES ---------- */
+const AS={unid:"",sit:"",cc:""};
+function renderAfer(){
+  const rows=AFER.filter(a=>(!AS.unid||a.unid===AS.unid)&&(!AS.sit||a.sit===AS.sit)&&(!AS.cc||a.cc===AS.cc)).sort((a,b)=>b.done-a.done);
+  const ok=rows.filter(r=>!r.atr).length,at=rows.filter(r=>r.atr);
+  const byM=MESES.map((_,i)=>{const r=rows.filter(x=>x.m===i);return{no:r.filter(x=>!x.atr).length,at:r.filter(x=>x.atr).length,p:r.length?r.filter(x=>!x.atr).length/r.length:null}});
+  const byP=[...groupBy(rows,r=>r.placa)].map(([k,v])=>({k,p:v.filter(x=>!x.atr).length/v.length,n:v.filter(x=>x.atr).length})).sort((a,b)=>a.p-b.p).slice(0,12);
+  $("#main").innerHTML=head("Pneus · Aferições","Cumprimento do prazo de 30 dias entre aferições, por mês e por placa.")+
+  `<div class="filters">${sel("au","Unidade",["UNIDADE A","UNIDADE B"],AS.unid)}${sel("ac","C.C",["101-PUXADA","201-ARMAZÉM","501-ENTREGA"],AS.cc)}${sel("as","Situação",["REALIZADA NO PRAZO","REALIZADA COM ATRASO"],AS.sit)}</div>`+
+  sec("Visão rápida","2025")+
+  `<div class="kpis">${kpi({t:"Aferições realizadas",v:String(rows.length),status:"info"})}${kpi({t:"No prazo",v:rows.length?pct(ok/rows.length):"—",status:rows.length?st(ok/rows.length,.9,.07):"info",chip:"Meta 90%",trend:byM.map(x=>x.p)})}${kpi({t:"Com atraso",v:String(at.length),status:at.length?"neutral":"good"})}${kpi({t:"Atraso médio",v:at.length?nf(sum(at,r=>r.atr)/at.length,1)+" dias":"—",status:"info"})}</div>`+
+  sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c8"><h3>Situação das aferições mensal</h3><div class="sub">Quantidade no prazo e com atraso</div>${legend([["No prazo","var(--good)"],["Com atraso","var(--c2)"]])}${W(groupedBars({labels:MS3,series:[{name:"No prazo",color:"var(--good)",values:byM.map(x=>x.no)},{name:"Com atraso",color:"var(--c2)",values:byM.map(x=>x.at)}],h:250}),480)}</div>
+  <div class="card c4"><h3>Placas com mais atraso</h3><div class="sub">% no prazo no ano · traço = meta 90%</div>${hbars(byP.map(x=>({l:x.k,v:x.p,meta:.9,s:st(x.p,.9,.07),txt:pct(x.p,0)})),{max:1})}</div></div>`+
+  sec("Detalhe","")+
+  `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Situação</th><th>Data realizada</th><th>Data ideal</th><th class="n">Atraso</th><th>Placa</th><th>C.C</th><th>Unidade</th></tr></thead><tbody>${rows.slice(0,150).map(r=>`<tr><td><span class="chip ${r.atr?"neutral":"good"}">${r.sit}</span></td><td>${dstr(r.done)}</td><td>${dstr(r.ideal)}</td><td class="n">${r.atr?r.atr+" d":"—"}</td><td>${r.placa}</td><td>${r.cc}</td><td>${r.unid}</td></tr>`).join("")}</tbody></table></div></div>`;
+  bind(AS,{au:"unid",as:"sit",ac:"cc"},renderAfer);
+}
+
+/* ---------- MULTAS ---------- */
+const MSf={trat:"",mes:"",cid:"",grav:"",desc:"",placa:""};
+const mRows=()=>MUL.filter(x=>(!MSf.trat||x.trat===MSf.trat)&&(!MSf.mes||MESES[x.m]===MSf.mes)&&(!MSf.cid||x.cid===MSf.cid)&&(!MSf.grav||x.grav===MSf.grav)&&(!MSf.desc||x.desc===MSf.desc)&&(!MSf.placa||x.placa===MSf.placa));
+const mFilters=()=>`<div class="filters">${sel("mt","Tratativa",uniq(MUL.map(m=>m.trat)).sort(),MSf.trat)}${sel("mm","Mês",MESES,MSf.mes)}${sel("mc","Cidade",uniq(MUL.map(m=>m.cid)).sort(),MSf.cid)}${sel("mg","Gravidade",["MÉDIA","GRAVE","GRAVÍSSIMA"],MSf.grav)}${sel("md","Descrição da multa",INFR.map(i=>i[0]),MSf.desc)}${sel("mp","Placa",uniq(MUL.map(m=>m.placa)).sort(),MSf.placa)}</div>`;
+const mBind=fn=>bind(MSf,{mt:"trat",mm:"mes",mc:"cid",mg:"grav",md:"desc",mp:"placa"},fn);
+const GC={"MÉDIA":"var(--c1)","GRAVE":"var(--c4)","GRAVÍSSIMA":"var(--bad)"};
+const TC=t=>t==="SUSPENSÃO DE 1"?"var(--c4)":t==="SUSPENSÃO DE 3"?"var(--bad)":t==="NÃO APLICÁVEL"?"var(--good)":"var(--c5)";
+function mKpis(rows){const tot=sum(rows,r=>r.valor),last=rows.length?Math.max(...rows.map(r=>r.rec)):null,rein=[...groupBy(rows,r=>r.mot)].filter(([,v])=>v.length>=2).length;
+  return `<div class="kpis">${kpi({t:"Valor total",v:brl(tot),status:"info",meta:`${rows.length} multas`})}${kpi({t:"Gravíssimas",v:String(rows.filter(r=>r.grav==="GRAVÍSSIMA").length),status:rows.some(r=>r.grav==="GRAVÍSSIMA")?"bad":"good",meta:"suspensão de 3 dias"})}${kpi({t:"Motoristas reincidentes",v:String(rein),status:rein?"neutral":"good",meta:"2 ou mais multas"})}${kpi({t:"Dias sem multas",v:last!=null?String(Math.round((REF-last)/DAY)):"—",status:"info",meta:"até 31/12/2025"})}${kpi({t:"Tratativa aplicada",v:rows.length?pct(rows.filter(r=>r.acao).length/rows.length,0):"—",status:"info",meta:"com data de ação registrada"})}</div>`}
+function renderMulta(){
+  const rows=mRows(),cc={};rows.forEach(r=>cc[r.cid]=(cc[r.cid]||0)+1);
+  const byMot=[...groupBy(rows,r=>r.mot)].map(([k,v])=>({label:k,value:sum(v,x=>x.valor)})).sort((a,b)=>b.value-a.value);
+  const gv=["MÉDIA","GRAVE","GRAVÍSSIMA"].map(g=>({label:g,value:rows.filter(r=>r.grav===g).length,color:GC[g]}));
+  const tr=[...groupBy(rows,r=>r.trat)].map(([k,v])=>({l:k,v:v.length,s:"info",c:TC(k)})).sort((a,b)=>b.v-a.v);
+  $("#main").innerHTML=head("Multas · Gestão","Valor por motorista, onde as multas acontecem e quais tratativas foram aplicadas.")+mFilters()+sec("Visão rápida","2025")+mKpis(rows)+sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c8"><h3>Valor total de multa por motorista</h3><div class="sub">Cascata acumulando até o total (R$)</div>${W(waterfall({items:byMot,h:330}),640)}</div>
+  <div class="card c4"><h3>Cidades com multas</h3><div class="sub">Quantidade por cidade da infração</div>${mapa(cc,{label:"multas",crop:[0,0,320,360]})}</div>
+  <div class="card c4"><h3>Multas por gravidade</h3>${legend(gv.map(g=>[g.label,g.color]))}${donut({slices:gv,center:String(rows.length),sub:"multas"})}</div>
+  <div class="card c8"><h3>Tratativas por motorista</h3><div class="sub">Medida disciplinar aplicada (quantidade)</div><div class="hb">${tr.map(r=>`<div class="l" title="${esc(r.l)}" style="max-width:280px">${esc(r.l)}</div><div class="tr"><div class="b" style="width:${r.v/Math.max(1,...tr.map(x=>x.v))*100}%;background:${r.c}"></div></div><div class="v">${r.v}</div>`).join("")}</div></div></div>`;
+  mBind(renderMulta);
+}
+function renderMulta2(){
+  const rows=mRows(),tot=sum(rows,r=>r.valor),totAll=sum(MUL,r=>r.valor);
+  const tipos=[...groupBy(rows,r=>r.desc)].map(([k,v])=>({k,n:v.length})).sort((a,b)=>b.n-a.n);
+  const byPl=[...groupBy(rows,r=>r.placa)].map(([k,v])=>({label:k,value:sum(v,x=>x.valor)})).sort((a,b)=>b.value-a.value);
+  const md=["VELOCIDADE","ESTACIONAMENTO","SINAL","ULTRAPASSAGEM PERIGOSA"].map((g,i)=>({label:g,value:rows.filter(r=>r.mod===g).length,color:["var(--c1)","var(--c2)","var(--c3)","var(--c4)"][i]}));
+  const og=ORIG.map(o=>({l:o,v:rows.filter(r=>r.orig===o).length,s:"info"}));
+  $("#main").innerHTML=head("Multas · Detalhe","Tipos de infração, valor por placa e registro das tratativas.")+mFilters()+sec("Visão rápida","2025")+mKpis(rows)+sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c8"><h3>Tipos de multas</h3><div class="sub">Quantidade por descrição da infração</div>${W(areaRank({labels:tipos.map(t=>t.k),values:tipos.map(t=>t.n)}),640)}</div>
+  <div class="card c4"><h3>Total de multa anual</h3><div class="sub">Valor do filtro sobre o total do ano</div>${gauge({value:tot,max:totAll,color:"var(--bad)",center:brl(tot,0),minL:"R$ 0",maxL:brl(totAll,0)})}</div>
+  <div class="card c6"><h3>Valor de multas por placa</h3>${W(waterfall({items:byPl,lblMax:9,h:230}),520)}</div>
+  <div class="card c3"><h3>Modalidade da multa</h3>${donut({slices:md,center:String(rows.length),sub:"multas",w:260,h:200})}${legend(md.map(m=>[m.label,m.color]))}</div>
+  <div class="card c3"><h3>Origem da informação</h3><div class="sub">Como a multa chegou</div>${hbars(og,{fmt:v=>String(v)})}</div></div>`+
+  sec("Detalhe","registro das tratativas")+
+  `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Recebimento</th><th>Motorista</th><th>Placa</th><th>Gravidade</th><th>Infração</th><th class="n">Valor</th><th>Tratativa / medida</th><th>Data ação</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${dstr(r.rec)}</td><td>${esc(r.mot)}</td><td>${r.placa}</td><td><span class="dot" style="background:${GC[r.grav]}"></span>${r.grav}</td><td style="white-space:normal;min-width:220px">${esc(r.desc)}</td><td class="n">${brl(r.valor)}</td><td style="white-space:normal;min-width:170px">${esc(r.trat)}</td><td>${r.acao?dstr(r.acao):"—"}</td></tr>`).join("")}</tbody></table></div></div>`;
+  mBind(renderMulta2);
+}
+
+/* ---------- CHECKLIST ---------- */
+const CS={unid:"",cc:"",mes:"dezembro",dia:""};
+const cRows=(o={})=>CK.filter(c=>(!CS.unid||c.unid===CS.unid)&&(!CS.cc||c.cc===CS.cc)&&(o.noMes||!CS.mes||MESES[c.m]===CS.mes)&&(o.noDia||!CS.dia||String(c.d)===CS.dia));
+const cFilters=()=>`<div class="filters">${sel("cu","Base",["UNIDADE A","UNIDADE B"],CS.unid)}${sel("cc","C.C",["101-PUXADA","201-ARMAZÉM","501-ENTREGA"],CS.cc)}${sel("cm","Mês",MESES,CS.mes)}${sel("cd","Dia",Array.from({length:31},(_,i)=>String(i+1)),CS.dia)}</div>`;
+const cBind=fn=>bind(CS,{cu:"unid",cc:"cc",cm:"mes",cd:"dia"},fn);
+const aderOf=r=>r.length?r.filter(x=>x.st!=="NÃO REALIZADO").length/r.length:null;
+function cKpis(rows){const mi=CS.mes?MESES.indexOf(CS.mes):11,ad=aderOf(rows),feitos=rows.filter(r=>r.min),rap=feitos.filter(r=>r.min<TMIN).length,crit=rows.filter(r=>r.prio==="CRÍTICA").length;
+  const yr=cRows({noMes:1,noDia:1}).filter(c=>c.m<=mi),ytd=aderOf(yr);
+  return `<div class="kpis">${kpi({t:"Aderência",v:ad!=null?pct(ad):"—",status:ad!=null?st(ad,CKMETA[mi],.05):"info",chip:`Meta ${pct(CKMETA[mi],0)}`,meta:`${rows.length} previstos`,trend:MESES.map((_,i)=>i<=mi?aderOf(yr.filter(c=>c.m===i)):null)})}${kpi({t:"Aderência YTD",v:ytd!=null?pct(ytd):"—",status:"info",meta:`jan a ${MESES[mi]}`})}${kpi({t:"NOK prioridade crítica",v:String(crit),status:crit?"bad":"good",meta:`${rows.filter(r=>r.prio).length} checklists com NOK`})}${kpi({t:"Tempo médio",v:feitos.length?nf(sum(feitos,r=>r.min)/feitos.length,1)+" min":"—",status:"info",meta:`${rap} abaixo de ${TMIN} min (suspeitos)`,chip:rap?"rever":"",})}${kpi({t:"Faixas 3 e 4",v:String(PESS.filter(p=>(!CS.cc||p.cc===CS.cc)&&faixa(PONT[p.mat])>=2).length),status:"neutral",meta:"advertência escrita ou suspensão"})}</div>`}
+function renderCheck(){
+  const rows=cRows(),byP=[...groupBy(rows,r=>r.placa)].sort((a,b)=>aderOf(a[1])-aderOf(b[1]));
+  const feitos=rows.filter(r=>r.min),byM=[...groupBy(feitos,r=>r.mat)].map(([k,v])=>({k,nome:v[0].nome,n:v.length,min:sum(v,x=>x.min)/v.length,rap:v.filter(x=>x.min<TMIN).length})).sort((a,b)=>b.rap-a.rap||a.min-b.min);
+  const pess=PESS.filter(p=>!CS.cc||p.cc===CS.cc).sort((a,b)=>PONT[a.mat]-PONT[b.mat]);
+  $("#main").innerHTML=head("Checklist","Acompanhamento do checklist de saída e retorno, tempo de realização e banco de pontuação.")+cFilters()+sec("Visão rápida",CS.mes||"2025")+cKpis(rows)+sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c5"><h3>Aderência por placa</h3><div class="sub">% realizado · traço = meta · piores primeiro</div>${hbars(byP.slice(0,14).map(([k,v])=>{const a=aderOf(v),mt=CKMETA[CS.mes?MESES.indexOf(CS.mes):11];return{l:k,v:a,meta:mt,s:st(a,mt,.05),txt:pct(a,0)}}),{max:1})}</div>
+  <div class="card c7"><h3>Banco de pontuação</h3><div class="sub">Pontuação atual no ano por matrícula (começa em 100) · menor primeiro</div>${legend(FX)}${hbars(pess.slice(0,14).map(p=>({l:`${p.mat} · ${p.nome.split(" ")[0]}`,v:PONT[p.mat]-80,c:FX[faixa(PONT[p.mat])][1],txt:String(PONT[p.mat])})),{max:20})}<div class="cap">Eixo a partir de 80 pontos. Perde ponto: checklist não realizado ou feito em menos de ${TMIN} minutos.</div></div></div>`+
+  sec("Detalhe","")+
+  `<div class="g"><div class="card c7"><h3>Placa × data de realização</h3><div class="tw"><table class="t"><thead><tr><th>Placa / data</th><th>Tipo</th><th>Status</th><th>Prioridade NOK</th><th class="n">Min</th></tr></thead><tbody>${byP.map(([p,v])=>`<tr class="grp"><td>${p}</td><td>${v.length} checklists</td><td>${pct(aderOf(v),1)} realizado</td><td></td><td></td></tr>`+v.slice().sort((a,b)=>b.t-a.t||a.tipo.localeCompare(b.tipo)).slice(0,CS.dia?99:4).map(x=>`<tr><td>&nbsp;&nbsp;${dstr(x.t)}</td><td>${x.tipo}</td><td><span class="dot" style="background:${STC[x.st]}"></span>${x.st}</td><td>${x.prio?`<span class="chip ${x.prio==="CRÍTICA"?"bad":x.prio==="ALTA"?"neutral":"info"}">${x.prio}</span>`:""}</td><td class="n">${x.min||"—"}</td></tr>`).join("")).join("")||"<tr><td colspan=5>Sem dados</td></tr>"}</tbody></table></div></div>
+  <div class="card c5"><h3>Tempo de realização por matrícula</h3><div class="tw"><table class="t"><thead><tr><th>Matrícula</th><th class="n">Checklists</th><th class="n">Média (min)</th><th class="n">&lt; ${TMIN} min</th></tr></thead><tbody>${byM.map(r=>`<tr><td>${r.k}</td><td class="n">${r.n}</td><td class="n">${nf(r.min,1)}</td><td class="n">${r.rap?`<span class="chip neutral">${r.rap}</span>`:"0"}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+  cBind(renderCheck);
+}
+function renderMetric(){
+  const rows=cRows({noDia:1}),mi=CS.mes?MESES.indexOf(CS.mes):null;
+  const keysD=uniq(rows.map(r=>mi!=null?r.d:r.m)).sort((a,b)=>a-b),fD=r=>mi!=null?r.d:r.m;
+  const ser=(keys,f)=>STS.map(s=>({name:s,color:STC[s],values:keys.map(k=>rows.filter(r=>f(r)===k&&r.st===s).length)}));
+  const sems=uniq(rows.map(r=>r.m*10+r.sem)).sort((a,b)=>a-b);
+  const yrAll=cRows({noMes:1,noDia:1});
+  const byCC=["101-PUXADA","201-ARMAZÉM","501-ENTREGA"].map(c=>MESES.map((_,i)=>aderOf(yrAll.filter(x=>x.cc===c&&x.m===i))));
+  $("#main").innerHTML=head("Checklist · Métricas","Percentual de realização por dia, semana e centro de custo, contra a meta mensal.")+cFilters()+sec("Visão rápida",CS.mes||"2025")+cKpis(cRows())+sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c12"><h3>% de realização por ${mi!=null?"dia":"mês"}</h3>${legend(STS.map(s=>[s,STC[s]]))}${W(stacked100({labels:keysD.map(k=>mi!=null?String(k):MS3[k]),series:ser(keysD,fD),w:1200,h:250,lblFs:10}),640)}</div>
+  <div class="card c6"><h3>% de realização por semana</h3>${legend(STS.map(s=>[s,STC[s]]))}${W(stacked100({labels:sems.map(s=>mi!=null?"Sem "+(s%10):MS3[Math.floor(s/10)]+" "+(s%10)),series:ser(sems,r=>r.m*10+r.sem),w:mi!=null?600:1400,h:230,lblFs:mi!=null?12:8}),mi!=null?420:900)}</div>
+  <div class="card c6"><h3>Aderência mensal x meta por C.C</h3><div class="sub">Meta de 90% no 1º trimestre e 100% a partir de abril</div>${legend([["101 · Puxada","var(--c1)"],["201 · Armazém","var(--c2)"],["501 · Entrega","var(--c3)"],["Meta","var(--mute)",1]])}${W(lineChart({labels:MS3,series:[{color:"var(--c1)",values:byCC[0]},{color:"var(--c2)",values:byCC[1]},{color:"var(--c3)",values:byCC[2]},{color:"var(--mute)",dash:1,values:CKMETA}],h:230,fmt:v=>nf(v*100,0)+"%",pctAxis:true,showVals:false,lo:.82,hi:1.01}),460)}</div></div>`;
+  cBind(renderMetric);
+}
+
+/* ---------- DOCUMENTOS ---------- */
+const FS={op:"",placa:"",modelo:""};
+function renderDoc(){
+  const set=FR.filter(f=>(!FS.op||f.op===FS.op)&&(!FS.modelo||f.modelo===FS.modelo));
+  if(FS.placa&&!set.some(f=>f.placa===FS.placa))FS.placa="";
+  const v=set.find(f=>f.placa===FS.placa)||set.slice().sort((a,b)=>conf(a)-conf(b))[0];
+  const cnt={};set.forEach(f=>cnt[f.muni]=(cnt[f.muni]||0)+1);
+  const PAL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)","var(--c7)","var(--bad)","var(--mute)","var(--good)"];
+  const tipos=[...groupBy(set,f=>f.tipo)].map(([k,a],i)=>({label:k,value:a.length,color:PAL[i%PAL.length]}));
+  const ops=[...groupBy(set,f=>f.op)].map(([k,a])=>({l:k,v:sum(a,conf)/a.length,meta:.98,s:st(sum(a,conf)/a.length,.98,.04),txt:`${pct(sum(a,conf)/a.length,0)} · ${a.length} veíc.`}));
+  const ag=set.flatMap(f=>ITENS(f).map(([it,t])=>({placa:f.placa,op:f.op,it,t,s:vst(t)}))).filter(x=>x.t<=REF+90*DAY).sort((a,b)=>a.t-b.t);
+  const cf=set.length?sum(set,conf)/set.length:0,venc=ag.filter(x=>x.s==="bad").length,v30=ag.filter(x=>x.s==="neutral").length;
+  const C=(t,val,cls="")=>`<div><small>${t}</small><b class="${cls}">${esc(val)}</b></div>`;
+  const vc=t=>t==null?["NÃO SE APLICA",""]:[dstr(t),vst(t)==="good"?"":vst(t)];
+  $("#main").innerHTML=head("Frota · Documentos","Cadastro da frota, conformidade documental e agenda de vencimentos.")+
+  `<div class="filters">${sel("fo","Operação",["ENTREGA","PUXADA","LEVE","ARMAZÉM","FRETEIRO"],FS.op)}${sel("fm","Modelo",uniq(FR.filter(f=>!FS.op||f.op===FS.op).map(f=>f.modelo)),FS.modelo)}${sel("fp","Placa",set.map(f=>f.placa),FS.placa)}</div>`+
+  sec("Visão rápida","posição em 31/12/2025")+
+  `<div class="kpis">${kpi({t:"Veículos",v:String(set.length),status:"info",meta:`${set.filter(f=>f.sit==="ATIVO").length} ativos`})}${kpi({t:"Conformidade",v:pct(cf),status:st(cf,.98,.04),chip:"Meta 98%",meta:"itens em dia ÷ itens aplicáveis"})}${kpi({t:"Itens vencidos",v:String(venc),status:venc?"bad":"good"})}${kpi({t:"Vencem em 30 dias",v:String(v30),status:v30?"neutral":"good"})}${kpi({t:"Com telemetria",v:set.length?pct(set.filter(f=>f.tele==="SIM").length/set.length,0):"—",status:"info"})}</div>`+
+  sec("Onde está o desvio","")+
+  `<div class="g"><div class="card c4"><h3>Conformidade por operação</h3><div class="sub">traço = meta 98%</div>${hbars(ops,{max:1})}<h3 style="margin-top:16px">Quantidade por tipo</h3><div class="sub">veículos</div>${hbars(tipos.sort((x,y)=>y.value-x.value).map(t=>({l:t.label,v:t.value,s:"info",txt:String(t.value)})),{fmt:v=>String(v)})}</div>
+  <div class="card c4"><h3>Distribuição da frota</h3><div class="sub">Veículos por município de registro</div>${mapa(cnt,{w:640,h:620,color:"var(--c5)",label:"veículos",crop:[150,300,360,230],rmax:14,fs:10})}
+    <div class="mini">${["ATIVO","RESERVA","MANUTENÇÃO"].map(x=>`<div><small>${x}</small><b>${set.filter(f=>f.sit===x).length}</b></div>`).join("")}<div><small>Idade média</small><b>${set.length?nf(sum(set,f=>2025-f.ano)/set.length,1)+" anos":"—"}</b></div><div><small>Valor FIPE da frota</small><b>${kbrl(sum(set,f=>f.fipe))}</b></div><div><small>Km médio</small><b>${set.length?nf(sum(set,f=>f.km)/set.length,0):"—"}</b></div></div></div>
+  <div class="card c4"><h3>Ficha do veículo · ${v.placa}</h3><div class="sub">${FS.placa?"selecionado no filtro":"o de menor conformidade no filtro"}</div><div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    ${C("Modelo",v.modelo)}${C("Ano modelo",v.ano)}${C("Marca",v.marca)}${C("Município",v.muni)}${C("Km atual",nf(v.km,0))}${C("FIPE",brl(v.fipe,0))}${C("PBT",nf(v.pbt,0)+" kg")}${C("Tara",nf(v.tara,0)+" kg")}${C("Lotação",nf(v.pbt-v.tara,0)+" kg")}${C("Capacidade caixa",v.cap)}${C("Tipo pneu",v.pneu)}${C("Telemetria",v.tele,v.tele==="SIM"?"good":"neutral")}${C("Situação",v.sit,v.sit==="ATIVO"?"good":"neutral")}${C("Lacre extintor",v.lacre)}${C("Venc. documento",...vc(v.venDoc))}${C("Venc. extintor",...vc(v.venExt))}${C("Venc. cronotacógrafo",...vc(v.venCro))}${C("Conformidade",pct(conf(v),0),st(conf(v),.98,.04))}</div></div></div>`+
+  sec("Detalhe","agenda de vencimentos · vencidos e próximos 90 dias")+
+  `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Status</th><th>Vencimento</th><th>Item</th><th>Placa</th><th>Operação</th></tr></thead><tbody>${ag.map(x=>`<tr><td><span class="chip ${x.s==="good"?"info":x.s}">${x.s==="good"?"PRÓXIMOS 90 DIAS":VTXT[x.s]}</span></td><td>${dstr(x.t)}</td><td>${x.it}</td><td>${x.placa}</td><td>${x.op}</td></tr>`).join("")||"<tr><td colspan=5>Nenhum vencimento no período</td></tr>"}</tbody></table></div></div>`;
+  bind(FS,{fo:"op",fm:"modelo",fp:"placa"},()=>{renderDoc()});
+  $("#fo").onchange=e=>{FS.op=e.target.value;FS.modelo="";FS.placa="";renderDoc()};
+}
+
+/* ---------- SOBRE ---------- */
+function renderSobre(){
+  $("#main").innerHTML=head("Sobre o projeto","Como os painéis foram pensados, de onde vêm os dados e o que mudou nesta versão.")+
+  `<div class="g"><div class="card c7 prose">
+    <h3>O contexto</h3><p>Os dados da frota ficavam em planilhas separadas: lançamento de abastecimento, aferição de pneus, controle de multas, checklist e cadastro de documentos. Os relatórios reúnem essas fontes em um painel por frente, com metas e filtros.</p>
+    <h3>O que construí</h3><p>Cinco relatórios em Power BI, um por frente, alimentados pelas planilhas de lançamento diário e tratados no Power Query. Esta vitrine recria a lógica e o layout desses relatórios em HTML, com dados inventados.</p>
+    <h3>Lógica dos principais indicadores</h3><ul>
+      <li><b>Performance diesel</b> = litros esperados ÷ litros reais, com litros esperados = km rodado ÷ meta de km/l da região e do tipo de veículo.</li>
+      <li><b>Prejuízo x economia</b> = custo real − custo esperado (litro esperado × preço do litro).</li>
+      <li><b>Litros por caixa</b> = litros ÷ caixas transportadas, meta 0,45.</li>
+      <li><b>Aderência do checklist</b> = checklists realizados ÷ previstos (saída e retorno), meta mensal da planilha de acompanhamento.</li>
+      <li><b>Banco de pontuação</b>: 100 pontos no início do ano; faixas 100 / 95–99 / 90–94 / 85–89 definem OK, advertência verbal, advertência escrita e suspensão.</li>
+      <li><b>Aferição de pneus</b>: prazo de 30 dias; sulco abaixo de 3 mm indica retirada.</li>
+      <li><b>Conformidade documental</b> = itens em dia (documento, extintor, cronotacógrafo) ÷ itens aplicáveis.</li></ul>
+  </div>
+  <div class="card c5 prose">
+    <h3>Melhorias desta versão</h3><ul>
+      <li><b>Regra 3-30-300</b>: em toda página, primeiro os KPIs com meta (3 s), depois onde está o desvio (30 s) e por último o detalhe (300 s).</li>
+      <li><b>Comparação sempre visível</b>: cada número mostra meta ou período anterior e uma cor de status (dentro, atenção, fora).</li>
+      <li><b>Visão geral com alertas por exceção</b>: documentos vencidos, pneus no limite, motoristas nas faixas 3 e 4 e placas abaixo da meta.</li>
+      <li><b>Barras x meta</b> no lugar de pizzas e gráficos de área para rankings, que são mais fáceis de comparar.</li>
+      <li><b>Mesma grade e navegação</b> em todas as páginas, com os filtros fora do canto superior esquerdo.</li>
+      <li><b>Os dois temas do projeto original</b> (claro e escuro), com as cores de status do próprio tema.</li></ul>
+    <h3>Ferramentas</h3><p>Original: Power BI, Power Query, Excel. Vitrine: HTML, CSS e JavaScript puro, com gráficos em SVG e sem bibliotecas.</p>
+    <p class="cap">Referências de layout: SQLBI (regra 3-30-300), Microsoft Learn (design de relatórios no Power BI) e Geotab (indicadores de frota).</p>
+  </div></div>`;
+}
+
+/* ===================== navegação e tema ===================== */
+const RENDER={geral:renderGeral,diesel:renderDiesel,pneu:renderPneu,afer:renderAfer,multa:renderMulta,multa2:renderMulta2,check:renderCheck,metric:renderMetric,doc:renderDoc,sobre:renderSobre};
+let lastG="";$("#navlist").innerHTML=PAGES.map(p=>{const g=p.g!==lastG?`<div class="navgrp">${p.g}</div>`:"";lastG=p.g;return g+`<button class="navbtn" data-p="${p.id}">${ICON[p.id]}<span>${p.n}</span></button>`}).join("");
+let cur="geral";
+function show(id){cur=id;$$(".navbtn").forEach(b=>{if(b.dataset.p===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});RENDER[id]();try{history.replaceState(null,"","#"+id)}catch(e){}}
+$$(".navbtn").forEach(b=>b.onclick=()=>{show(b.dataset.p);if(innerWidth>860)window.scrollTo({top:0})});
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);$$(".theme button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===t)));try{localStorage.setItem("frota-tema",t)}catch(e){}}
+let th=null;try{th=localStorage.getItem("frota-tema")}catch(e){}
+if(!th)th=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+$$(".theme button").forEach(b=>b.onclick=()=>setTheme(b.dataset.th));setTheme(th);
+const h0=location.hash.slice(1);show(RENDER[h0]?h0:"geral");
+</script>
+</body>
+</html>
