@@ -2,9 +2,9 @@
 
 Painéis de **gestão de frota** que desenvolvi em **Power BI** como Jovem Aprendiz (2024–2026), recriados em HTML para mostrar a lógica e o layout dos indicadores. Os **dados são 100% fictícios**.
 
-**Demonstração:** https://heb-ert.github.io/frota-bi-vitrine/
+[![Abrir demonstração](img/abrir.svg)](https://heb-ert.github.io/frota-bi-vitrine/)
 
-![Prévia](og-image.png)
+[![Tela Visão geral da demonstração, com os indicadores de diesel, checklist, pneus, multas e documentos](og-image.png)](https://heb-ert.github.io/frota-bi-vitrine/)
 
 ## Páginas
 
